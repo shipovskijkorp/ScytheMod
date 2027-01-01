@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +37,7 @@ public class BloodHarvestTracker {
         return ACTIVE.containsKey(player.getUUID());
     }
 
-    public static boolean isMarked(ServerPlayer player, ServerPlayer target) {
+    public static boolean isMarked(ServerPlayer player, LivingEntity target) {
         ActiveHarvest harvest = ACTIVE.get(player.getUUID());
         return harvest != null && harvest.markedTargets.contains(target.getUUID());
     }

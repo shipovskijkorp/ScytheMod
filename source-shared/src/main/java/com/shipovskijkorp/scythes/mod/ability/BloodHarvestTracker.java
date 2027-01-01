@@ -9,6 +9,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.server.MinecraftServer;
@@ -37,7 +38,7 @@ public class BloodHarvestTracker {
         return ACTIVE.containsKey(player.getUuid());
     }
 
-    public static boolean isMarked(ServerPlayerEntity player, ServerPlayerEntity target) {
+    public static boolean isMarked(ServerPlayerEntity player, LivingEntity target) {
         ActiveHarvest harvest = ACTIVE.get(player.getUuid());
         return harvest != null && harvest.markedTargets.contains(target.getUuid());
     }

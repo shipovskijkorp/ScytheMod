@@ -1,6 +1,7 @@
 package com.shipovskijkorp.scythes.mod.item;
 
 import com.shipovskijkorp.scythes.mod.util.ScytheCombatUtil;
+import com.shipovskijkorp.scythes.mod.ability.BloodTargetPriority;
 import com.shipovskijkorp.scythes.mod.ScytheMod;
 import com.shipovskijkorp.scythes.mod.ability.BloodScytheAttackContext;
 import com.shipovskijkorp.scythes.mod.ability.DamageAttributionTracker;
@@ -117,21 +118,22 @@ public class BloodScytheItem extends ScytheSwordItem {
     private static List<LivingEntity> findBlenderTargets(ServerPlayerEntity player) {
         Box box = player.getBoundingBox().expand(ScytheBalance.Blood.BLENDER_RADIUS);
         double maxDistanceSquared = ScytheBalance.Blood.BLENDER_RADIUS * ScytheBalance.Blood.BLENDER_RADIUS;
-        return player.getWorld().getEntitiesByClass(
+        List<LivingEntity> targets = player.getWorld().getEntitiesByClass(
                 LivingEntity.class,
                 box,
-                target -> !isInvalidBlenderTarget(player, target)
+                target -> !isInvalidAbilityTarget(player, target)
                         && target.squaredDistanceTo(player) <= maxDistanceSquared
         );
+        return BloodTargetPriority.playersFirst(targets, PlayerEntity.class::isInstance);
     }
 
-    private static boolean isInvalidBlenderTarget(ServerPlayerEntity player, LivingEntity target) {
+    public static boolean isInvalidAbilityTarget(ServerPlayerEntity player, LivingEntity target) {
         if (ScytheCombatUtil.isProtectedWitheringMinion(player, target)) return true;
         if (target == player) return true;
         if (!target.isAlive()) return true;
         if (target.isSpectator()) return true;
         if (player.isTeammate(target)) return true;
-        if (target instanceof PlayerEntity) return false;
+        if (target instanceof PlayerEntity targetPlayer) return targetPlayer.isCreative();
 
         if (target instanceof TameableEntity tameable && tameable.isTamed()) return true;
         if (target instanceof AbstractHorseEntity horse && horse.isTame()) return true;

@@ -6,6 +6,7 @@ import com.shipovskijkorp.scythes.mod.item.BloodScytheItem;
 import com.shipovskijkorp.scythes.mod.platform.HudSync;
 import com.shipovskijkorp.scythes.mod.platform.HudTransport;
 import java.util.List;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,14 +46,15 @@ public class BloodHarvestAbility {
         }
 
         AABB box = player.getBoundingBox().inflate(ScytheBalance.BloodHarvest.RADIUS);
-        List<ServerPlayer> targets =
+        List<LivingEntity> targets =
                 world.getEntitiesOfClass(
-                        ServerPlayer.class,
+                        LivingEntity.class,
                         box,
-                        p -> p != player && p.isAlive() && !p.isSpectator() && !player.isAlliedTo(p)
+                        p -> !BloodScytheItem.isInvalidAbilityTarget(player, p)
                                 && ScytheCombatUtil.isWithinRadius(player, p, ScytheBalance.BloodHarvest.RADIUS)
                 );
 
+        targets = BloodTargetPriority.preferPlayers(targets, ServerPlayer.class::isInstance);
         if (targets.isEmpty()) {
             player.sendOverlayMessage(Component.translatable("message.scythes.blood_harvest.no_targets"));
             return;
@@ -66,7 +68,7 @@ public class BloodHarvestAbility {
         player.getCooldowns().addCooldown(stack, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
         ScytheCooldowns.start(player, ScytheCooldowns.Skill.BLOOD_HARVEST, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
 
-        for (ServerPlayer target : targets) {
+        for (LivingEntity target : targets) {
             ScytheAdvancementTracker.markBloodActive(player, target);
             target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ScytheBalance.BloodHarvest.SLOWNESS_TICKS, ScytheBalance.BloodHarvest.SLOWNESS_AMPLIFIER));
             target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, ScytheBalance.BloodHarvest.BLINDNESS_TICKS, ScytheBalance.BloodHarvest.BLINDNESS_AMPLIFIER));
@@ -76,7 +78,7 @@ public class BloodHarvestAbility {
 
         int windowTicks = BloodHarvestTracker.start(
                 player,
-                targets.stream().map(ServerPlayer::getUUID).toList()
+                targets.stream().map(LivingEntity::getUUID).toList()
         );
         HudSync.start(player, HudTransport.Timer.BLOOD_HARVEST, windowTicks);
 

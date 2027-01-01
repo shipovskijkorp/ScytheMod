@@ -69,6 +69,14 @@ public class ContractChecks {
         for (Class<?> nested : cls.getDeclaredClasses()) dump(nested, nested.getSimpleName() + ".");
     }
     public static void main(String[] args) throws Exception {
+        var mixed = List.of("zombie", "player-a", "skeleton", "player-b");
+        var mobs = List.of("zombie", "skeleton");
+        java.util.function.Predicate<String> playerTarget = target -> target.startsWith("player-");
+        check(BloodTargetPriority.preferPlayers(mixed, playerTarget).equals(List.of("player-a", "player-b")), "harvest prioritizes all eligible players");
+        check(BloodTargetPriority.preferPlayers(mobs, playerTarget).equals(mobs), "harvest falls back to hostile mobs");
+        check(BloodTargetPriority.preferPlayers(List.<String>of(), playerTarget).isEmpty(), "empty harvest remains empty");
+        check(BloodTargetPriority.playersFirst(mixed, playerTarget).equals(List.of("player-a", "player-b", "zombie", "skeleton")), "Blender hits players first without dropping mobs");
+        check(BloodTargetPriority.playersFirst(mobs, playerTarget).equals(mobs), "Blender preserves mob-only targeting");
         UUID a = UUID.randomUUID(), b = UUID.randomUUID();
         CooldownStore<String> store = new CooldownStore<>();
         check(store.remaining(a, "x", 100) == 0, "new owner");
@@ -265,7 +273,7 @@ def main():
             write_class(fixture, 'ContractChecks', text)
             source = output / JAVA_ROOT
             real = [source / path for path in ('balance/ScytheBalance.java', 'ability/CooldownStore.java',
-                    'ability/ScythePersistentStore.java', 'ability/ScytheRuntimeState.java',
+                    'ability/ScythePersistentStore.java', 'ability/ScytheRuntimeState.java', 'ability/BloodTargetPriority.java',
                     'platform/HudTransport.java', 'platform/HudSync.java',
                     'ability/ScytheCooldowns.java', 'ability/ScytheAbilityHandler.java')]
             classes = temp / 'classes' / target

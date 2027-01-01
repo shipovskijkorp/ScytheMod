@@ -1,6 +1,7 @@
 package com.shipovskijkorp.scythes.mod.item;
 
 import com.shipovskijkorp.scythes.mod.util.ScytheCombatUtil;
+import com.shipovskijkorp.scythes.mod.ability.BloodTargetPriority;
 import com.shipovskijkorp.scythes.mod.ScytheMod;
 import com.shipovskijkorp.scythes.mod.ability.BloodScytheAttackContext;
 import com.shipovskijkorp.scythes.mod.ability.DamageAttributionTracker;
@@ -105,16 +106,17 @@ public class BloodScytheItem extends ScytheSwordItem {
     private static List<LivingEntity> findBlenderTargets(ServerLevel world, ServerPlayer player) {
         AABB box = player.getBoundingBox().inflate(ScytheBalance.Blood.BLENDER_RADIUS);
         double maxDistanceSquared = ScytheBalance.Blood.BLENDER_RADIUS * ScytheBalance.Blood.BLENDER_RADIUS;
-        return world.getEntitiesOfClass(LivingEntity.class, box, target -> !isInvalidBlenderTarget(player, target) && target.distanceToSqr(player) <= maxDistanceSquared);
+        List<LivingEntity> targets = world.getEntitiesOfClass(LivingEntity.class, box, target -> !isInvalidAbilityTarget(player, target) && target.distanceToSqr(player) <= maxDistanceSquared);
+        return BloodTargetPriority.playersFirst(targets, Player.class::isInstance);
     }
 
-    private static boolean isInvalidBlenderTarget(ServerPlayer player, LivingEntity target) {
+    public static boolean isInvalidAbilityTarget(ServerPlayer player, LivingEntity target) {
         if (ScytheCombatUtil.isProtectedWitheringMinion(player, target)) return true;
         if (target == player) return true;
         if (!target.isAlive()) return true;
         if (target.isSpectator()) return true;
         if (player.isAlliedTo(target)) return true;
-        if (target instanceof Player) return false;
+        if (target instanceof Player targetPlayer) return targetPlayer.isCreative();
 
         if (target instanceof TamableAnimal tameable && tameable.isTame()) return true;
         if (target instanceof AgeableMob) return true;
