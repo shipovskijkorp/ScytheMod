@@ -1,0 +1,5 @@
+plugins {
+    id 'base'
+}
+
+apply from: file('../../build-logic/family-root.gradle')

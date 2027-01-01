@@ -1,6 +1,0 @@
-plugins {
-    id 'base'
-    id 'fabric-loom' version "${loom_version}" apply false
-}
-
-apply from: file('../../build-logic/family-root.gradle')

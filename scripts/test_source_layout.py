@@ -21,6 +21,34 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(len(targets), len(set(targets)))
         self.assertEqual(set(targets), {t for group in sl.generation_targets(props).values() for t in group})
 
+    def test_three_generations_contain_all_loaders(self):
+        props = sl.load_properties()
+        expected = {
+            'old': {'1.20.1-fabric', '1.20.1-forge'},
+            '1.21.X': {'1.21.1-fabric', '1.21.11-fabric', '1.21.1-neoforge', '1.21.11-neoforge'},
+            '26.X': {f'{version}-{loader}' for version in ('26.1.2', '26.2', '26.3', '26.4.1') for loader in ('fabric', 'neoforge')},
+        }
+        self.assertEqual(set(expected), set(sl.generation_config_paths()))
+        for family, ids in expected.items():
+            self.assertEqual(ids, set(sl.target_ids(sl.load_properties(sl.generation_config_paths()[family]))))
+            for target in ids:
+                layout = sl.target_layout(target, props)
+                self.assertEqual(family, layout.family)
+                self.assertEqual(family, layout.generation)
+                shim = sl.ROOT / 'builds' / family / f'build.{layout.platform}.gradle'
+                self.assertTrue(shim.is_file(), str(shim))
+                self.assertIn("build-logic/target-entry.gradle", shim.read_text(encoding='utf-8'))
+            root_build = (sl.ROOT / 'builds' / family / 'build.gradle').read_text(encoding='utf-8')
+            self.assertNotIn('loom', root_build)
+            self.assertNotIn('moddev', root_build)
+        for retired in ('legacy', 'legacy-forge', 'modern', 'modern-neoforge', 'current', 'current-neoforge'):
+            self.assertNotIn(retired, sl.generation_config_paths())
+        for retired in ('legacy', 'modern', 'current'):
+            self.assertFalse((sl.ROOT / 'source-families' / retired).exists())
+            self.assertFalse((sl.ROOT / 'source-family-platforms' / retired).exists())
+        settings = (sl.ROOT / 'build-logic/family-settings.gradle').read_text(encoding='utf-8')
+        self.assertIn('buildFileName = "../../build.${loader}.gradle"', settings)
+
     def test_ci_uses_the_same_family_matrix(self):
         matrix = sl.ci_matrix()
         self.assertEqual(set(sl.generation_config_paths()), {row['family'] for row in matrix['include']})
@@ -180,7 +208,7 @@ class MatrixTests(unittest.TestCase):
 
 class DirectiveTests(unittest.TestCase):
     def render(self, text, version='26.2', platform='fabric'):
-        return sl.preprocess_text(text, minecraft=version, family='current', platform=platform)
+        return sl.preprocess_text(text, minecraft=version, family='26.X', platform=platform)
 
     def test_new_and_old_branches(self):
         text = '//? if >=26.2 {\nnew\n//? } else {\nold\n//? }\n'
@@ -280,7 +308,7 @@ class ResourceTests(unittest.TestCase):
                 path = root / rel
                 path.parent.mkdir(parents=True)
                 path.write_text(json.dumps(data))
-            layout = sl.TargetLayout('26.2-fabric', 'current', 'current', 'fabric', *roots)
+            layout = sl.TargetLayout('26.2-fabric', '26.X', '26.X', 'fabric', *roots)
             self.assertEqual({'a': 'changed', 'c': 'C'}, sl.merged_language(
                 layout, rel, {'target.26.2-fabric.deps.minecraft': '26.2'}))
 
@@ -675,7 +703,7 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
                     self.assertIn('WitheringMinionManager.clearRuntime()', hooks)
 
     def test_forge_registrables_are_created_during_register_event(self):
-        path = sl.ROOT / 'source-family-platforms/legacy/forge/src/main/java/com/shipovskijkorp/scythes/mod/ScytheMod.java'
+        path = sl.ROOT / 'source-family-platforms/old/forge/src/main/java/com/shipovskijkorp/scythes/mod/ScytheMod.java'
         text = path.read_text(encoding='utf-8')
         self.assertNotIn('public static final Item BLOODY_SCYTHE =', text)
         self.assertNotIn('public static final EntityType<IceSpikeEntity> ICE_SPIKE =', text)
@@ -700,7 +728,7 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
             self.assertTrue((out / 'src/main/resources/assets/scythes/textures/item/bloody_scythe.png').is_file())
 
     def test_legacy_guide_icons_use_item_models(self):
-        path = sl.ROOT / 'source-families/legacy/src/main/java/com/shipovskijkorp/scythes/mod/client/guide/GuideScreen.java'
+        path = sl.ROOT / 'source-families/old/src/main/java/com/shipovskijkorp/scythes/mod/client/guide/GuideScreen.java'
         text = path.read_text(encoding='utf-8')
         self.assertIn('ItemStack icon = recipeStack(entry.item());', text)
         self.assertIn('context.drawItem(icon, x + 2, y + 2);', text)
@@ -708,7 +736,7 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
 
 
     def test_modern_guides_do_not_blur_book_background_and_use_item_models(self):
-        path = sl.ROOT / 'source-families/modern/src/main/java/com/shipovskijkorp/scythes/mod/client/guide/GuideScreen.java'
+        path = sl.ROOT / 'source-families/1.21.X/src/main/java/com/shipovskijkorp/scythes/mod/client/guide/GuideScreen.java'
         text = path.read_text(encoding='utf-8')
         self.assertIn('renderBackground(context, mouseX, mouseY, delta);', text)
         self.assertIn('public void renderBackground(DrawContext context, int mouseX, int mouseY, float delta)', text)
@@ -720,14 +748,14 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
         self.assertNotIn('textures/item/" + parts[1] + ".png', text)
 
     def test_current_guides_use_item_models_for_index_icons(self):
-        path = sl.ROOT / 'source-families/current/src/main/java/com/shipovskijkorp/scythes/mod/client/guide/GuideScreen.java'
+        path = sl.ROOT / 'source-families/26.X/src/main/java/com/shipovskijkorp/scythes/mod/client/guide/GuideScreen.java'
         text = path.read_text(encoding='utf-8')
         self.assertIn('ItemStack icon = recipeStack(entry.item());', text)
         self.assertIn('graphics.item(icon, x + 2, y + 2);', text)
         self.assertNotIn('textures/item/" + parts[1] + ".png', text)
 
     def test_legacy_minion_uses_land_movement_without_idle_wandering(self):
-        path = sl.ROOT / 'source-families/legacy/src/main/java/com/shipovskijkorp/scythes/mod/entity/WitheringMinionEntity.java'
+        path = sl.ROOT / 'source-families/old/src/main/java/com/shipovskijkorp/scythes/mod/entity/WitheringMinionEntity.java'
         text = path.read_text(encoding='utf-8')
         self.assertNotIn('import net.minecraft.entity.ai.control.AquaticMoveControl;', text)
         self.assertNotIn('import net.minecraft.entity.ai.pathing.AmphibiousSwimNavigation;', text)
@@ -799,10 +827,10 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
         props = sl.load_properties()
         self.assertIn('1.21.1-neoforge', sl.target_ids(props))
         self.assertIn('1.21.11-neoforge', sl.target_ids(props))
-        self.assertEqual('modern-neoforge', sl.target_layout('1.21.1-neoforge', props).generation)
-        self.assertEqual('modern-neoforge', sl.target_layout('1.21.11-neoforge', props).generation)
-        self.assertEqual('modern', props['target.1.21.1-neoforge.source.family'])
-        self.assertEqual('modern', props['target.1.21.11-neoforge.source.family'])
+        self.assertEqual('1.21.X', sl.target_layout('1.21.1-neoforge', props).generation)
+        self.assertEqual('1.21.X', sl.target_layout('1.21.11-neoforge', props).generation)
+        self.assertEqual('1.21.X', props['target.1.21.1-neoforge.source.family'])
+        self.assertEqual('1.21.X', props['target.1.21.11-neoforge.source.family'])
         for target in ('1.21.1-neoforge', '1.21.11-neoforge'):
             neoforge_version = props[f'target.{target}.deps.neoforge']
             self.assertTrue(neoforge_version)
@@ -813,9 +841,9 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
         self.assertEqual('1.21.11+build.5', props['target.1.21.11-neoforge.deps.yarn'])
         self.assertEqual('false', props['target.1.21.1-neoforge.runtime.jei'])
         self.assertEqual('false', props['target.1.21.11-neoforge.runtime.jei'])
-        gradle_props = (sl.ROOT / 'builds/modern-neoforge/gradle.properties').read_text(encoding='utf-8')
+        gradle_props = (sl.ROOT / 'builds/1.21.X/gradle.properties').read_text(encoding='utf-8')
         self.assertIn('architectury_loom_version=1.13.469', gradle_props)
-        self.assertIn('loom.platform=neoforge', gradle_props)
+        self.assertIn("ext.set('loom.platform', 'neoforge')", (sl.ROOT / 'builds/1.21.X/build.neoforge.gradle').read_text(encoding='utf-8'))
         self.assertFalse((sl.ROOT / 'builds/modern-neoforge-12111').exists())
 
     def test_current_neoforge_ports_are_isolated_and_use_safe_freezing_render_state(self):
@@ -830,8 +858,8 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
             with self.subTest(target=target):
                 self.assertIn(target, sl.target_ids(props))
                 layout = sl.target_layout(target, props)
-                self.assertEqual('current-neoforge', layout.generation)
-                self.assertEqual('current', layout.family)
+                self.assertEqual('26.X', layout.generation)
+                self.assertEqual('26.X', layout.family)
                 self.assertEqual('neoforge', layout.platform)
                 self.assertEqual(neoforge_version, props[f'target.{target}.deps.neoforge'])
 
@@ -960,7 +988,7 @@ class IdeaTests(unittest.TestCase):
         self.assertEqual([], sync(check=True))
 
     def test_run_configuration_uses_target_not_active_alias(self):
-        filename, text = run_config('26.2-fabric', 'current', 'fabric')
+        filename, text = run_config('26.2-fabric', '26.X', 'fabric')
         self.assertIn('26.2', filename)
         self.assertIn(':26.2-fabric:runClient', text)
         self.assertNotIn('runActiveClient', text)

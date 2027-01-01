@@ -117,23 +117,23 @@ jobs:
       - name: Download legacy Fabric artifacts
         uses: actions/download-artifact@v4
         with:
-          name: scythe-release-legacy
-          path: release/legacy
+          name: scythe-release-old
+          path: release/old
       - name: Download modern Fabric artifacts
         uses: actions/download-artifact@v4
         with:
-          name: scythe-release-modern
-          path: release/modern
+          name: scythe-release-1.21.X
+          path: release/1.21.X
       - name: Download current Fabric artifacts
         uses: actions/download-artifact@v4
         with:
-          name: scythe-release-current
-          path: release/current
+          name: scythe-release-26.X
+          path: release/26.X
 
       - name: Publish 1.20.1 Fabric and Quilt
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/legacy/scythe-mod-fabric-${{ github.event.release.tag_name }}+1.20.1.jar
+          files: release/old/scythe-mod-fabric-${{ github.event.release.tag_name }}+1.20.1.jar
           name: ${{ github.event.release.tag_name }}+1.20.1
           version: ${{ github.event.release.tag_name }}+1.20.1
           version-type: release
@@ -160,7 +160,7 @@ jobs:
       - name: Publish 1.21.1 Fabric and Quilt
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/modern/scythe-mod-fabric-${{ github.event.release.tag_name }}+1.21.1.jar
+          files: release/1.21.X/scythe-mod-fabric-${{ github.event.release.tag_name }}+1.21.1.jar
           name: ${{ github.event.release.tag_name }}+1.21.1
           version: ${{ github.event.release.tag_name }}+1.21.1
           version-type: release
@@ -187,7 +187,7 @@ jobs:
       - name: Publish 1.21.11 Fabric and Quilt
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/modern/scythe-mod-fabric-${{ github.event.release.tag_name }}+1.21.11.jar
+          files: release/1.21.X/scythe-mod-fabric-${{ github.event.release.tag_name }}+1.21.11.jar
           name: ${{ github.event.release.tag_name }}+1.21.11
           version: ${{ github.event.release.tag_name }}+1.21.11
           version-type: release
@@ -214,7 +214,7 @@ jobs:
       - name: Publish 26.1.2 Fabric and Quilt
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.1.2.jar
+          files: release/26.X/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.1.2.jar
           name: ${{ github.event.release.tag_name }}+26.1.2
           version: ${{ github.event.release.tag_name }}+26.1.2
           version-type: release
@@ -241,7 +241,7 @@ jobs:
       - name: Publish 26.2 Fabric and Quilt
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.2.jar
+          files: release/26.X/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.2.jar
           name: ${{ github.event.release.tag_name }}+26.2
           version: ${{ github.event.release.tag_name }}+26.2
           version-type: release
@@ -268,7 +268,7 @@ jobs:
       - name: Publish 26.3 Fabric and Quilt
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.3.jar
+          files: release/26.X/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.3.jar
           name: ${{ github.event.release.tag_name }}+26.3
           version: ${{ github.event.release.tag_name }}+26.3
           version-type: release
@@ -295,7 +295,7 @@ jobs:
       - name: Publish 26.4.1 Fabric and Quilt
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.4.1.jar
+          files: release/26.X/scythe-mod-fabric-${{ github.event.release.tag_name }}+26.4.1.jar
           name: ${{ github.event.release.tag_name }}+26.4.1
           version: ${{ github.event.release.tag_name }}+26.4.1
           version-type: release
@@ -335,13 +335,13 @@ jobs:
       - name: Download Forge artifacts
         uses: actions/download-artifact@v4
         with:
-          name: scythe-release-legacy-forge
-          path: release/legacy-forge
+          name: scythe-release-old
+          path: release/old
 
       - name: Publish 1.20.1 Forge
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/legacy-forge/scythe-mod-forge-${{ github.event.release.tag_name }}+1.20.1.jar
+          files: release/old/scythe-mod-forge-${{ github.event.release.tag_name }}+1.20.1.jar
           name: ${{ github.event.release.tag_name }}+1.20.1
           version: ${{ github.event.release.tag_name }}+1.20.1
           version-type: release
@@ -370,18 +370,18 @@ jobs:
       - name: Download modern NeoForge artifacts
         uses: actions/download-artifact@v4
         with:
-          name: scythe-release-modern-neoforge
-          path: release/modern-neoforge
+          name: scythe-release-1.21.X
+          path: release/1.21.X
       - name: Download current NeoForge artifacts
         uses: actions/download-artifact@v4
         with:
-          name: scythe-release-current-neoforge
-          path: release/current-neoforge
+          name: scythe-release-26.X
+          path: release/26.X
 
       - name: Publish 1.21.1 NeoForge
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/modern-neoforge/scythe-mod-neoforge-${{ github.event.release.tag_name }}+1.21.1.jar
+          files: release/1.21.X/scythe-mod-neoforge-${{ github.event.release.tag_name }}+1.21.1.jar
           name: ${{ github.event.release.tag_name }}+1.21.1
           version: ${{ github.event.release.tag_name }}+1.21.1
           version-type: release
@@ -405,7 +405,7 @@ jobs:
       - name: Publish 1.21.11 NeoForge
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/modern-neoforge/scythe-mod-neoforge-${{ github.event.release.tag_name }}+1.21.11.jar
+          files: release/1.21.X/scythe-mod-neoforge-${{ github.event.release.tag_name }}+1.21.11.jar
           name: ${{ github.event.release.tag_name }}+1.21.11
           version: ${{ github.event.release.tag_name }}+1.21.11
           version-type: release
@@ -429,7 +429,7 @@ jobs:
       - name: Publish 26.1.2 NeoForge
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current-neoforge/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.1.2.jar
+          files: release/26.X/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.1.2.jar
           name: ${{ github.event.release.tag_name }}+26.1.2
           version: ${{ github.event.release.tag_name }}+26.1.2
           version-type: release
@@ -453,7 +453,7 @@ jobs:
       - name: Publish 26.2 NeoForge
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current-neoforge/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.2.jar
+          files: release/26.X/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.2.jar
           name: ${{ github.event.release.tag_name }}+26.2
           version: ${{ github.event.release.tag_name }}+26.2
           version-type: release
@@ -477,7 +477,7 @@ jobs:
       - name: Publish 26.3 NeoForge
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current-neoforge/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.3.jar
+          files: release/26.X/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.3.jar
           name: ${{ github.event.release.tag_name }}+26.3
           version: ${{ github.event.release.tag_name }}+26.3
           version-type: release
@@ -501,7 +501,7 @@ jobs:
       - name: Publish 26.4.1 NeoForge
         uses: Kira-NT/mc-publish@v3
         with:
-          files: release/current-neoforge/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.4.1.jar
+          files: release/26.X/scythe-mod-neoforge-${{ github.event.release.tag_name }}+26.4.1.jar
           name: ${{ github.event.release.tag_name }}+26.4.1
           version: ${{ github.event.release.tag_name }}+26.4.1
           version-type: release

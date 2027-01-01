@@ -5,77 +5,47 @@
     <option name="linkedExternalProjectsSettings">
       <GradleProjectSettings>
         <option name="distributionType" value="WRAPPED" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/current" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/26.X" />
         <option name="gradleJvm" value="ms-25" />
         <option name="modules">
           <set>
-            <option value="$PROJECT_DIR$/builds/current" />
-            <option value="$PROJECT_DIR$/builds/current/targets/26.1.2-fabric" />
-            <option value="$PROJECT_DIR$/builds/current/targets/26.2-fabric" />
-            <option value="$PROJECT_DIR$/builds/current/targets/26.3-fabric" />
-            <option value="$PROJECT_DIR$/builds/current/targets/26.4.1-fabric" />
+            <option value="$PROJECT_DIR$/builds/26.X" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.1.2-fabric" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.2-fabric" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.3-fabric" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.4.1-fabric" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.1.2-neoforge" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.2-neoforge" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.3-neoforge" />
+            <option value="$PROJECT_DIR$/builds/26.X/targets/26.4.1-neoforge" />
           </set>
         </option>
         <option name="resolveExternalAnnotations" value="true" />
       </GradleProjectSettings>
       <GradleProjectSettings>
         <option name="distributionType" value="WRAPPED" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/current-neoforge" />
-        <option name="gradleJvm" value="ms-25" />
-        <option name="modules">
-          <set>
-            <option value="$PROJECT_DIR$/builds/current-neoforge" />
-            <option value="$PROJECT_DIR$/builds/current-neoforge/targets/26.1.2-neoforge" />
-          </set>
-        </option>
-        <option name="resolveExternalAnnotations" value="true" />
-      </GradleProjectSettings>
-      <GradleProjectSettings>
-        <option name="distributionType" value="WRAPPED" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/legacy" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/old" />
         <option name="gradleJvm" value="21" />
         <option name="modules">
           <set>
-            <option value="$PROJECT_DIR$/builds/legacy" />
-            <option value="$PROJECT_DIR$/builds/legacy/targets/1.20.1-fabric" />
+            <option value="$PROJECT_DIR$/builds/old" />
+            <option value="$PROJECT_DIR$/builds/old/targets/1.20.1-fabric" />
+            <option value="$PROJECT_DIR$/builds/old/targets/1.20.1-forge" />
           </set>
         </option>
         <option name="resolveExternalAnnotations" value="true" />
       </GradleProjectSettings>
       <GradleProjectSettings>
         <option name="distributionType" value="WRAPPED" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/legacy-forge" />
+        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/1.21.X" />
         <option name="gradleJvm" value="ms-21" />
         <option name="modules">
           <set>
-            <option value="$PROJECT_DIR$/builds/legacy-forge" />
-            <option value="$PROJECT_DIR$/builds/legacy-forge/targets/1.20.1-forge" />
-          </set>
-        </option>
-        <option name="resolveExternalAnnotations" value="true" />
-      </GradleProjectSettings>
-      <GradleProjectSettings>
-        <option name="distributionType" value="WRAPPED" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/modern" />
-        <option name="gradleJvm" value="ms-21" />
-        <option name="modules">
-          <set>
-            <option value="$PROJECT_DIR$/builds/modern" />
-            <option value="$PROJECT_DIR$/builds/modern/targets/1.21.1-fabric" />
-            <option value="$PROJECT_DIR$/builds/modern/targets/1.21.11-fabric" />
-          </set>
-        </option>
-        <option name="resolveExternalAnnotations" value="true" />
-      </GradleProjectSettings>
-      <GradleProjectSettings>
-        <option name="distributionType" value="WRAPPED" />
-        <option name="externalProjectPath" value="$PROJECT_DIR$/builds/modern-neoforge" />
-        <option name="gradleJvm" value="ms-21" />
-        <option name="modules">
-          <set>
-            <option value="$PROJECT_DIR$/builds/modern-neoforge" />
-            <option value="$PROJECT_DIR$/builds/modern-neoforge/targets/1.21.1-neoforge" />
-            <option value="$PROJECT_DIR$/builds/modern-neoforge/targets/1.21.11-neoforge" />
+            <option value="$PROJECT_DIR$/builds/1.21.X" />
+            <option value="$PROJECT_DIR$/builds/1.21.X/targets/1.21.1-fabric" />
+            <option value="$PROJECT_DIR$/builds/1.21.X/targets/1.21.11-fabric" />
+            <option value="$PROJECT_DIR$/builds/1.21.X/targets/1.21.1-neoforge" />
+            <option value="$PROJECT_DIR$/builds/1.21.X/targets/1.21.11-neoforge" />
           </set>
         </option>
         <option name="resolveExternalAnnotations" value="true" />

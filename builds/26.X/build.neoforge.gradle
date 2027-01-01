@@ -1,0 +1,6 @@
+plugins {
+    id 'net.neoforged.moddev' version "${moddev_version}" apply false
+}
+
+ext.scytheNeoForgeToolchain = 'moddev'
+apply from: new File(gradle.ext.scytheRepositoryRoot, 'build-logic/target-entry.gradle')

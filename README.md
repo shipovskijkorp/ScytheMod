@@ -1,22 +1,26 @@
 # Scythe Mod
 
-Twelve targets, one balance definition, six independent Gradle build families.
+Fourteen targets, one balance definition, three multi-loader Gradle build families.
 
-| Family | Minecraft / loader | Mod bytecode | Gradle JVM used by CI |
+| Family | Minecraft / loaders | Mod bytecode | Gradle JVM used by CI |
 | --- | --- | --- | --- |
-| `legacy` | 1.20.1 Fabric | Java 17 | Java 21 |
-| `legacy-forge` | 1.20.1 Forge | Java 17 | Java 21 |
-| `modern` | 1.21.1, 1.21.11 Fabric | Java 21 | Java 21 |
-| `modern-neoforge` | 1.21.1, 1.21.11 NeoForge | Java 21 | Java 21 |
-| `current` | 26.1.2, 26.2, 26.3, 26.4.1 Fabric | Java 25 | Java 25 |
-| `current-neoforge` | 26.1.2, 26.2, 26.3, 26.4.1 NeoForge | Java 25 | Java 25 |
+| `old` | 1.20.1 Fabric / Forge | Java 17 | Java 21 |
+| `1.21.X` | 1.21.1, 1.21.11 Fabric / NeoForge | Java 21 | Java 21 |
+| `26.X` | 26.1.2, 26.2, 26.3, 26.4.1 Fabric / NeoForge | Java 25 | Java 25 |
 
-Forge 1.20.1 remains an isolated Gradle build because it must coexist with the legacy Fabric toolchain. Both modern NeoForge targets live together in `builds/modern-neoforge`, use Architectury Loom 1.13, and reuse the same `modern` gameplay sources as their Fabric siblings. NeoForge 26.1.2, 26.2, 26.3 and 26.4.1 live together in `builds/current-neoforge`, use ModDevGradle with the official named APIs, and reuse the same `current` gameplay sources as their Fabric siblings.
+Each generation contains both loaders as normal Gradle subprojects. Loader-specific
+build scripts declare plugins independently, so Fabric Loom and Architectury
+Loom / ModDevGradle do not share a root plugin classpath. Target mappings,
+dependencies, gameplay sources and loader-specific JAR names remain unchanged.
 
 ## IntelliJ IDEA
 
-Open this repository root. `.idea/gradle.xml` links `builds/legacy`, `builds/legacy-forge`, `builds/modern`, `builds/modern-neoforge`, `builds/current` and `builds/current-neoforge` as independent Gradle builds. Select the appropriate **Gradle
-JVM** from the table for each build, and synchronize Gradle. A JDK and **Python
+Open this repository root. `.idea/gradle.xml` links `builds/old`,
+`builds/1.21.X` and `builds/26.X` as independent Gradle builds.
+Select the appropriate **Gradle JVM** from the table for each build and synchronize Gradle.
+If opening an older checkout, unlink the six previous family roots and reload
+the three new ones (the IDEA generator migrates the committed settings).
+A JDK and **Python
 3.10+** are required; `SCYTHE_PYTHON` can point to the Python executable.
 
 Every target, including legacy, is a Gradle subproject. Shared `.run` configurations
@@ -64,17 +68,17 @@ not reimplemented just to make every vanilla internal constant configurable.
 Use the existing `build-all.ps1`, `build-all.sh` or `build-all.bat` entry point.
 They all delegate to the same matrix-driven Python script; family names are not
 copied into each shell script. The selected Gradle JVM must satisfy each wrapper
-and plugin you run; a Java 21 process is not the configured current-family JVM.
+and plugin you run; a Java 21 process is not the configured 26.X-family JVM.
 Families can also be built separately with their respective JDKs.
 
 ```powershell
 ./build-all.ps1
-./build-all.ps1 --family modern
+./build-all.ps1 --family 1.21.X
 ```
 
 ```sh
 ./build-all.sh
-./build-all.sh --family current
+./build-all.sh --family 26.X
 ```
 
 Release files go to `build/release/` and include the loader in their name, for
@@ -84,17 +88,16 @@ the named 26.x build collects `jar` output.
 A direct target build or launch remains available:
 
 ```text
-cd builds/modern
+cd builds/1.21.X
 ./gradlew :1.21.11-fabric:build
 ./gradlew :1.21.11-fabric:runClient
 
-cd ../modern-neoforge
 ./gradlew :1.21.1-neoforge:build
 ./gradlew :1.21.1-neoforge:runClient
 ./gradlew :1.21.11-neoforge:build
 ./gradlew :1.21.11-neoforge:runClient
 
-cd ../current-neoforge
+cd ../26.X
 ./gradlew :26.1.2-neoforge:build
 ./gradlew :26.1.2-neoforge:runClient
 ./gradlew :26.2-neoforge:build

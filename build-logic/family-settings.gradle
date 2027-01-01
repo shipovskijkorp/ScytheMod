@@ -45,7 +45,11 @@ descriptor.targets.keySet().each { target ->
         throw new GradleException("Cannot create target project directory: ${directory}")
     }
     project(":${target}").projectDir = directory
-    // No copied build.gradle per target. The root applies shared build logic.
+    // Shared loader-specific build scripts have independent plugin classpaths.
+    def loader = descriptor.targets[target]['source.platform']
+    def buildScript = new File(settingsDir, "build.${loader}.gradle")
+    if (!buildScript.isFile()) throw new GradleException("Missing loader buildscript: ${buildScript}")
+    project(":${target}").buildFileName = "../../build.${loader}.gradle"
 }
 // Generated shared Gradle run configs, never per-client shell launchers.
 runPython([new File(repositoryRoot, 'scripts/sync_idea.py').absolutePath])

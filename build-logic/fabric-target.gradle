@@ -1,9 +1,9 @@
 // Only this adapter knows Fabric/Loom dependency configurations.
-apply plugin: rootProject.ext.scytheLoomPlugin
+apply plugin: project.ext.scytheLoomPlugin
 apply plugin: 'maven-publish'
 
 def cfg = ext.scytheTarget
-def remapped = rootProject.ext.scytheLoomPlugin in ['fabric-loom', 'dev.architectury.loom']
+def remapped = project.ext.scytheLoomPlugin in ['fabric-loom', 'dev.architectury.loom']
 ext.scytheReleaseTask = remapped ? 'remapJar' : 'jar'
 
 repositories {

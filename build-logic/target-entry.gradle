@@ -1,0 +1,10 @@
+// Called by each loader shim, not by the family root. Applying all loader
+// plugins to the root classpath would collide with Architectury/Fabric Loom.
+def cfg = gradle.ext.scytheDescriptor.targets[project.name]
+if (cfg == null) throw new GradleException("Unconfigured target: ${project.path}")
+ext.scytheTarget = cfg
+def repositoryRoot = gradle.ext.scytheRepositoryRoot
+def adapter = new File(repositoryRoot, "build-logic/${cfg['source.platform']}-target.gradle")
+if (!adapter.isFile()) throw new GradleException("Loader adapter not implemented: ${cfg['source.platform']}")
+apply from: adapter
+apply from: new File(repositoryRoot, 'build-logic/common-target.gradle')

@@ -1,0 +1,8 @@
+plugins {
+    id 'dev.architectury.loom' version "${architectury_loom_version}" apply false
+}
+
+ext.set('loom.platform', 'neoforge')
+ext.set('loom.ignoreDependencyLoomVersionValidation', 'true')
+ext.scytheNeoForgeToolchain = 'architectury'
+apply from: new File(gradle.ext.scytheRepositoryRoot, 'build-logic/target-entry.gradle')

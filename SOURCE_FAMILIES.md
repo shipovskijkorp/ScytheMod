@@ -23,17 +23,17 @@ its entries merge by key, from the broadest to the most specific layer.
 | Target | Only irreducible differences for one target |
 
 Use the narrowest layer that explains a difference. A Fabric event handler for
-both 26.x versions belongs in `source-family-platforms/current/fabric`, not in two
+both 26.x versions belongs in `source-family-platforms/26.X/fabric`, not in two
 target directories. Identical files are promoted rather than left shadowing one
 another. The layout validator rejects direct loader imports in shared/family
 code, identical consecutive overrides and identical sibling target overrides.
 It also verifies all conditional sources, resources, balance references and
 entrypoints. `--report` shows target-file and shadowed-path counts for review.
 
-This refactor deliberately preserves the existing `legacy`, `modern` and `current`
-families. The current family uses the names and toolchain from the supplied 26.x
-branches; earlier families retain their existing Yarn-based setup. Moving a file
-to a loader-independent layer does **not** automatically translate mapping names.
+The three Minecraft API families are named `old`, `1.21.X` and `26.X` to
+match BuildCraft. Each includes all supported loaders, while earlier families
+retain their Yarn-based source setup and 26.X uses official named APIs.
+Moving a file to a loader-independent layer does **not** translate mapping names.
 
 ## Small version differences
 
@@ -165,9 +165,13 @@ build-logic/forge-target.gradle            Forge/Architectury-Loom dependencies/
 build-logic/neoforge-target.gradle         NeoForge Loom or ModDevGradle dependencies/tasks
 ```
 
-Every build generation has the same multi-project shape. `legacy` remains Fabric-only, while `legacy-forge` points back to the same `legacy` source family. `modern-neoforge` contains both 1.21.1 and 1.21.11 NeoForge targets and points to the same `modern` family used by the 1.21.x Fabric targets. `current-neoforge` contains 26.1.2, 26.2, 26.3 and 26.4.1 NeoForge, uses ModDevGradle, and points to the same `current` family as the matching Fabric targets. There is no
-hand-maintained `build.gradle` in each target directory. Settings creates those
-directories as needed and the root applies the common logic to every target.
+Every build generation has the same multi-project shape. `old` owns
+1.20.1 Fabric and Forge; `1.21.X` owns 1.21.1 and 1.21.11 Fabric and NeoForge;
+`26.X` owns the four 26.x versions for both loaders. Each settings file assigns
+the shared `build.<loader>.gradle` script to the corresponding target subprojects.
+The family root applies only the base plugin and aggregate tasks, so
+Fabric Loom, Architectury Loom and ModDevGradle are loaded per loader rather
+than together on the root plugin classpath.
 
 The Python matrix resolver is authoritative for derived paths, family/platform
 ownership and property inheritance: common values, general family defaults,
@@ -205,11 +209,19 @@ layer can contain `.gitkeep`), add only genuine source deltas, then run the layo
 validator and IDEA generator. Build and launch it before publishing. No copied
 client shell script, descriptor or target `build.gradle` is needed.
 
-Forge 1.20.1 is implemented in the isolated `builds/legacy-forge` generation. It uses Architectury Loom 1.7.x with Yarn mappings, while `builds/legacy` keeps its original Fabric Loom. Both targets resolve the same `legacy` gameplay/family sources, while Forge-specific registration, entity attributes, loot/lifecycle hooks, networking, keybinds, HUD and render registration live under the Forge platform layers.
+Forge 1.20.1 and Fabric 1.20.1 both live in `builds/old`. Forge uses
+Architectury Loom 1.7 with Yarn mappings; Fabric uses Fabric Loom 1.8 on the same
+Gradle 8.10.2 wrapper. The targets share the old gameplay family, not loader
+registrations or runtime directories.
 
 The 26.4.1 targets reuse the 26.3 target overlays for shared 26.3+ recipe, advancement and item changes; version directives select the 26.4.1 API paths without duplicating complete sources and resources.
 
-NeoForge 1.21.1 and 1.21.11 are both implemented in `builds/modern-neoforge`. The family uses Architectury Loom 1.13 with target-specific NeoForge Yarn patches and dependencies, while gameplay stays in the shared `modern` family. NeoForge 26.1.2, 26.2, 26.3 and 26.4.1 are implemented in `builds/current-neoforge` with ModDevGradle 2 and Java 25, while gameplay stays in the shared `current` family. NeoForge-specific registry timing, events, payload networking, HUD/keybind/render registration and metadata live in loader layers. If a future loader/build changes mappings, treat that as a deliberate mapping migration or family/loader adaptation rather than a folder rename.
+Fabric and NeoForge 1.21.1/1.21.11 share `builds/1.21.X` on Gradle 8.14.3.
+Fabric Loom 1.13 and Architectury Loom 1.13 retain the original Yarn / NeoForge
+Yarn-patch mappings. Fabric and NeoForge 26.1.2, 26.2, 26.3 and 26.4.1 share
+`builds/26.X` on Gradle 9.8.0, using Fabric Loom 1.19 and ModDevGradle 2
+respectively. Loader-specific registration, events, payload networking, rendering,
+HUD, keybinds and metadata remain in platform layers.
 
 Reuse `ScytheBalance`, pure cooldown storage, ability rules and HUD contracts.
 Implement the loader boundary instead of copying balance and event registration

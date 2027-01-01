@@ -82,8 +82,45 @@ def sync(check: bool = False) -> list[str]:
     linked = component.find("./option[@name='linkedExternalProjectsSettings']")
     if linked is None:
         linked = ET.SubElement(component, 'option', name='linkedExternalProjectsSettings')
-    present = {p.get('value') for p in linked.findall("./GradleProjectSettings/option[@name='externalProjectPath']")}
+    # Migrate only the six retired ScytheMod family roots. Keep unrelated
+    # IntelliJ Gradle links and the primary family's existing JVM preference.
     changed = False
+    retired = {
+        'old': ('legacy', 'legacy-forge'),
+        '1.21.X': ('modern', 'modern-neoforge'),
+        '26.X': ('current', 'current-neoforge'),
+    }
+    for family, aliases in retired.items():
+        canonical = f'$PROJECT_DIR$/builds/{family}'
+        retired_paths = {f'$PROJECT_DIR$/builds/{name}' for name in aliases}
+        def project_path(project):
+            value = project.find("./option[@name='externalProjectPath']")
+            return None if value is None else value.get('value')
+        stale = [p for p in linked.findall('GradleProjectSettings') if project_path(p) in retired_paths]
+        if not stale:
+            continue
+        if check:
+            problems.append(f'IDEA still links retired family roots for {family}')
+            continue
+        active = next((p for p in linked.findall('GradleProjectSettings') if project_path(p) == canonical), None)
+        if active is None:
+            active = next((p for p in stale if project_path(p) == f'$PROJECT_DIR$/builds/{aliases[0]}'), stale[0])
+            active.find("./option[@name='externalProjectPath']").set('value', canonical)
+        for project in stale:
+            if project is not active:
+                linked.remove(project)
+        modules = active.find("./option[@name='modules']")
+        if modules is None:
+            modules = ET.SubElement(active, 'option', name='modules')
+        modules.clear()
+        modules.set('name', 'modules')
+        entries = ET.SubElement(modules, 'set')
+        ET.SubElement(entries, 'option', value=canonical)
+        for target in target_ids(props):
+            if target_layout(target, props).generation == family:
+                ET.SubElement(entries, 'option', value=f'{canonical}/targets/{target}')
+        changed = True
+    present = {p.get('value') for p in linked.findall("./GradleProjectSettings/option[@name='externalProjectPath']")}
     for family in generation_config_paths():
         value = f'$PROJECT_DIR$/builds/{family}'
         if value in present:

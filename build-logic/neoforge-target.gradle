@@ -1,7 +1,7 @@
 // NeoForge adapter. 1.21.x stays on Architectury Loom/Yarn patches;
 // 26.1+ uses the official deobfuscated ModDevGradle toolchain.
 def cfg = ext.scytheTarget
-def moddev = (rootProject.findProperty('scythe_neoforge_toolchain') ?: '') == 'moddev'
+def moddev = (project.findProperty('scytheNeoForgeToolchain') ?: '') == 'moddev'
 
 if (moddev) {
     apply plugin: 'java-library'
