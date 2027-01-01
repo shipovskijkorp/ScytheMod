@@ -158,7 +158,6 @@ public abstract class LivingEntityMixin {
     private void scythes$awardTrackedWitheringSoul(DamageSource source, CallbackInfo ci) {
         LivingEntity self = (LivingEntity) (Object) this;
         WitheringSoulHandler.tryAwardTrackedWitheringDeath(self, source);
-        ScytheAdvancementTracker.tryGrantMercilessOnDeath(self, source);
         ScytheAdvancementTracker.tryGrantFarmerDragonKill(self, source);
     }
 

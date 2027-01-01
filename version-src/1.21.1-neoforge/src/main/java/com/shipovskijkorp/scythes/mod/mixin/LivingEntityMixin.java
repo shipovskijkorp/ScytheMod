@@ -160,7 +160,6 @@ public abstract class LivingEntityMixin {
         LivingEntity self = (LivingEntity) (Object) this;
         if (self.getWorld().isClient) return;
         WitheringSoulHandler.tryAwardTrackedWitheringDeath(self, source);
-        ScytheAdvancementTracker.tryGrantMercilessOnDeath(self, source);
         ScytheAdvancementTracker.tryGrantFarmerDragonKill(self, source);
     }
 

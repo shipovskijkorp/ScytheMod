@@ -123,6 +123,14 @@ public class WitheringMinionEntity extends WitherSkeletonEntity {
             return;
         }
 
+        // Death animation still ticks after the loader's death callback.
+        // Never register, suspend, regenerate or refund a dead minion.
+        if (!isAlive()) {
+            WitheringMinionManager.onMinionDeath(this);
+            return;
+        }
+        if (WitheringMinionManager.retireIfUnregistered(this)) return;
+
         lifeTicks++;
         ServerPlayerEntity owner = getOwnerPlayer();
         if (owner == null) {
@@ -130,7 +138,6 @@ public class WitheringMinionEntity extends WitherSkeletonEntity {
             return;
         }
 
-        WitheringMinionManager.ensureRegistered(this);
         if (lifeTicks >= ScytheBalance.Minion.LIFETIME_TICKS) {
             WitheringMinionManager.returnMinion(owner, this);
             discard();

@@ -33,6 +33,7 @@ public final class WitheringMinionManager {
 //? }
         MinecraftServer server = server(owner);
         if (server == null) return 0;
+        findRegisteredMinions(owner, true);
         return ScythePersistentStore.minionCount(root(server), owner.getUuid());
     }
 
@@ -46,7 +47,7 @@ public final class WitheringMinionManager {
         Path root = root(server);
         RESTORE_ATTEMPTS.remove(owner.getUuid());
         int dismissed = 0;
-        for (WitheringMinionEntity minion : findRegisteredMinions(owner)) {
+        for (WitheringMinionEntity minion : findRegisteredMinions(owner, true)) {
             WitheringScytheItem.addSouls(refundScythe, calculateSoulRefund(minion));
             ScythePersistentStore.unregisterMinion(root, owner.getUuid(), minion.getUuid());
             minion.discard();
@@ -161,7 +162,7 @@ public final class WitheringMinionManager {
         ServerWorld world = owner.getServerWorld();
 //? }
         for (ScythePersistentStore.DormantMinion snapshot : snapshots) {
-            if (snapshot.lifeTicks() >= ScytheBalance.Minion.LIFETIME_TICKS) {
+            if (snapshot.health() <= 0.0F || snapshot.lifeTicks() >= ScytheBalance.Minion.LIFETIME_TICKS) {
                 if (ScythePersistentStore.removeDormantMinion(root, owner.getUuid(), snapshot)) {
                     creditSoulRefund(owner, calculateSoulRefund(snapshot.health()));
                 }
@@ -227,17 +228,22 @@ public final class WitheringMinionManager {
         }
     }
 
-    public static void ensureRegistered(WitheringMinionEntity minion) {
+    public static boolean retireIfUnregistered(WitheringMinionEntity minion) {
         UUID ownerId = minion.getOwnerUuid();
 //? if >=1.21.11 {
-        if (!(minion.getEntityWorld() instanceof ServerWorld world)) return;
+        if (!(minion.getEntityWorld() instanceof ServerWorld world)) return false;
         MinecraftServer server = world.getServer();
 //? } else {
         MinecraftServer server = minion.getWorld().getServer();
 //? }
-        if (ownerId != null && server != null) {
-            ScythePersistentStore.registerMinion(root(server), ownerId, minion.getUuid());
-        }
+        if (ownerId == null || server == null) return false;
+        if (ScythePersistentStore.isActiveMinion(root(server), ownerId, minion.getUuid())) return false;
+        ServerPlayerEntity owner = minion.getOwnerPlayer();
+        int refund = calculateSoulRefund(minion);
+        if (owner != null) creditSoulRefund(owner, refund);
+        else ScythePersistentStore.addPendingSoulRefund(root(server), ownerId, refund);
+        minion.discard();
+        return true;
     }
 
     public static boolean damageOwnerScytheForMinionRegen(ServerPlayerEntity owner, int durabilityCost) {
@@ -274,6 +280,10 @@ public final class WitheringMinionManager {
     }
 
     private static List<WitheringMinionEntity> findRegisteredMinions(ServerPlayerEntity owner) {
+        return findRegisteredMinions(owner, false);
+    }
+
+    private static List<WitheringMinionEntity> findRegisteredMinions(ServerPlayerEntity owner, boolean clearMissing) {
         MinecraftServer server = server(owner);
         if (server == null) return List.of();
         Set<UUID> ids = ScythePersistentStore.activeMinions(root(server), owner.getUuid());
@@ -291,8 +301,11 @@ public final class WitheringMinionManager {
                 }
                 break;
             }
-            // Missing entities may simply live in unloaded chunks, so keep those registry entries intact.
-            if (!resolved) continue;
+            // An explicit summon/dismiss reconciles old ghost registrations.
+            // A real unloaded minion will refund its remaining souls when it loads.
+            if (!resolved && clearMissing) {
+                ScythePersistentStore.unregisterMinion(root(server), owner.getUuid(), id);
+            }
         }
         return result;
     }

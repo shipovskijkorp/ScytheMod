@@ -188,12 +188,12 @@ public final class ScytheAdvancementTracker {
     }
 
     public static void tryGrantMercilessOnDeath(LivingEntity target, DamageSource source) {
+        Map<UUID, BloodSkillRecord> byOwner = BLOOD_TARGET_SKILLS.remove(target.getUUID());
+        if (byOwner == null) return;
+
         Entity attacker = source.getEntity();
         if (!(attacker instanceof ServerPlayer killer)) return;
         if (target instanceof ServerPlayer playerVictim && killer.isAlliedTo(playerVictim)) return;
-
-        Map<UUID, BloodSkillRecord> byOwner = BLOOD_TARGET_SKILLS.remove(target.getUUID());
-        if (byOwner == null) return;
 
         BloodSkillRecord record = byOwner.get(killer.getUUID());
         long now = killer.level().getGameTime();

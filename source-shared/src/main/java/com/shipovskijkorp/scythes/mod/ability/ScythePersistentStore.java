@@ -99,6 +99,11 @@ public final class ScythePersistentStore {
         return active + dormant;
     }
 
+    public static synchronized boolean isActiveMinion(Path worldRoot, UUID owner, UUID minion) {
+        ensureLoaded(worldRoot);
+        return ACTIVE_MINIONS.getOrDefault(owner, Set.of()).contains(minion);
+    }
+
     public static synchronized Set<UUID> activeMinions(Path worldRoot, UUID owner) {
         ensureLoaded(worldRoot);
         return Set.copyOf(ACTIVE_MINIONS.getOrDefault(owner, Set.of()));

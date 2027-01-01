@@ -140,6 +140,29 @@ public class ContractChecks {
         check(ScytheCooldowns.remaining(p, ScytheCooldowns.Skill.BLENDER) == 5, "reconnect keeps cooldown");
         ScytheCooldowns.clearAll();
         check(ScytheCooldowns.remaining(p, ScytheCooldowns.Skill.BLENDER) == 5, "cache unload reloads persistent cooldown");
+        var minionWorld = java.nio.file.Files.createTempDirectory("scythe-minion-contract");
+        UUID dead = UUID.randomUUID(), alive = UUID.randomUUID();
+        ScythePersistentStore.registerMinion(minionWorld, a, dead);
+        ScythePersistentStore.registerMinion(minionWorld, a, alive);
+        check(ScythePersistentStore.minionCount(minionWorld, a) == 2, "two active minions");
+        ScythePersistentStore.unregisterMinion(minionWorld, a, dead);
+        check(!ScythePersistentStore.isActiveMinion(minionWorld, a, dead), "death removes active id");
+        check(ScythePersistentStore.isActiveMinion(minionWorld, a, alive), "living minion remains");
+        ScythePersistentStore.unregisterMinion(minionWorld, a, dead);
+        check(ScythePersistentStore.minionCount(minionWorld, a) == 1, "duplicate death is safe");
+        ScythePersistentStore.storeDormantMinion(minionWorld, a, alive, 10, 5);
+        check(!ScythePersistentStore.isActiveMinion(minionWorld, a, alive), "suspended entity is not active");
+        check(ScythePersistentStore.minionCount(minionWorld, a) == 1, "dormant minion reserves slot");
+        ScythePersistentStore.unload();
+        check(!ScythePersistentStore.isActiveMinion(minionWorld, a, dead), "dead entry stays removed after restart");
+        check(ScythePersistentStore.minionCount(minionWorld, a) == 1, "dormant slot survives restart");
+        check(ScythePersistentStore.takeDormantMinions(minionWorld, a).size() == 1, "one dormant refund");
+        check(ScythePersistentStore.minionCount(minionWorld, a) == 0, "dismiss clears final slot");
+        ScythePersistentStore.unload();
+        try (var files = java.nio.file.Files.walk(minionWorld)) {
+            for (var file : files.sorted(java.util.Comparator.reverseOrder()).toList())
+                java.nio.file.Files.delete(file);
+        }
         check(ScytheBalance.Base.DURABILITY > 0 && ScytheBalance.Base.MAX_STACK_SIZE == 1, "material invariants");
         check(ScytheBalance.Base.ATTACK_DAMAGE == ScytheBalance.Base.PLAYER_ATTACK_DAMAGE
             + ScytheBalance.Base.MATERIAL_ATTACK_DAMAGE + ScytheBalance.Base.ATTACK_DAMAGE_BONUS, "damage derivation");

@@ -395,6 +395,19 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
                     self.assertIn('WitheringMinionManager.returnMinion(owner, this)', minion)
                     self.assertIn('ScytheBalance.Minion.SEARCH_RADIUS', minion)
 
+                    tick = minion[minion.index('public void tick()'):minion.index('lifeTicks++')]
+                    self.assertIn('if (!isAlive())', tick)
+                    self.assertIn('WitheringMinionManager.onMinionDeath(this)', tick)
+                    self.assertIn('WitheringMinionManager.retireIfUnregistered(this)', tick)
+                    self.assertNotIn('ensureRegistered(this)', minion)
+                    self.assertIn('findRegisteredMinions(owner, true)', manager)
+                    self.assertIn('if (!resolved && clearMissing)', manager)
+                    self.assertIn('ScythePersistentStore.isActiveMinion', manager)
+                    hooks = next((base / 'platform').rglob('*ServerHooks.java')).read_text(encoding='utf-8')
+                    self.assertIn('ScytheAdvancementTracker.tryGrantMercilessOnDeath(', hooks)
+                    living = (base / 'mixin/LivingEntityMixin.java').read_text(encoding='utf-8')
+                    self.assertNotIn('tryGrantMercilessOnDeath', living)
+
                     attribution = (base / 'ability/DamageAttributionTracker.java').read_text(encoding='utf-8')
                     lifecycle = (base / 'ability/ScytheLifecycle.java').read_text(encoding='utf-8')
                     self.assertIn('record TrackedSource(UUID ownerUuid, long expiresAt)', attribution)

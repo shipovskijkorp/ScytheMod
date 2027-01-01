@@ -1,6 +1,7 @@
 package com.shipovskijkorp.scythes.mod.platform.forge;
 
 import com.shipovskijkorp.scythes.mod.ability.BloodHarvestKillHandler;
+import com.shipovskijkorp.scythes.mod.ability.ScytheAdvancementTracker;
 import com.shipovskijkorp.scythes.mod.ability.BloodyEssenceDropHandler;
 import com.shipovskijkorp.scythes.mod.ability.FarmerHarvestHandler;
 import com.shipovskijkorp.scythes.mod.ability.FireLaunchTracker;
@@ -69,6 +70,7 @@ public final class ForgeServerHooks {
         world.getServer().execute(() -> {
             if (event.isCanceled() || killedEntity.isAlive()) return;
             if (killedEntity instanceof WitheringMinionEntity minion) WitheringMinionManager.onMinionDeath(minion);
+            ScytheAdvancementTracker.tryGrantMercilessOnDeath(killedEntity, source);
             FrozenHeartDropHandler.onDeath(killedEntity, source);
             Entity killer = source.getAttacker();
             if (killer == null) return;

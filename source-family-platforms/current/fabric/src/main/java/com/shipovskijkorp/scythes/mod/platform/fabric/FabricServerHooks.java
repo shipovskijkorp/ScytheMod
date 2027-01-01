@@ -38,6 +38,7 @@ public final class FabricServerHooks {
         LootTableEvents.MODIFY.register((key, tableBuilder, source, registries) ->
                 FrozenHeartDropHandler.modifyLoot(key, tableBuilder, source.isBuiltin()));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            ScytheAdvancementTracker.tryGrantMercilessOnDeath(entity, source);
             FrozenHeartDropHandler.onDeath(entity, source);
             if (entity instanceof WitheringMinionEntity minion) WitheringMinionManager.onMinionDeath(minion);
         });
