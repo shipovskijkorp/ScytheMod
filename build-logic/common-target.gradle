@@ -80,4 +80,8 @@ publishing {
         }
     }
 }
+// Only old Loom has a named, classloader-sensitive run synchronization service.
+if (cfg['deps.minecraft'] == '1.20.1') {
+    apply from: new File(repositoryRoot, 'build-logic/loom-run-sync.gradle')
+}
 logger.lifecycle("ScytheMod ${targetName}: target Java ${javaVersion}; loader ${loader}")

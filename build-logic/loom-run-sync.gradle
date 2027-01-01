@@ -1,0 +1,36 @@
+// Fabric and Architectury Loom 1.7/1.8 each register "loomSyncTask" under
+// different plugin classloaders. A shared multi-loader build can only resolve
+// that named service to one of the classes. Bind each loader's own service
+// explicitly; both client and server runs still serialize within the loader.
+def pluginId = ext.scytheTarget['source.platform'] == 'forge' ? 'dev.architectury.loom' : 'fabric-loom'
+def pluginClassLoader = plugins.getPlugin(pluginId).class.classLoader
+def runType = pluginClassLoader.loadClass('net.fabricmc.loom.task.AbstractRunTask')
+def syncType = pluginClassLoader.loadClass('net.fabricmc.loom.util.gradle.SyncTaskBuildService')
+def getter = runType.getDeclaredMethod('getSyncTask')
+getter.setAccessible(true)
+
+def runSyncService = gradle.sharedServices.registerIfAbsent("scytheRunSync-${pluginId}", syncType) {
+    maxParallelUsages.set(1)
+}
+tasks.withType(runType).configureEach { runTask ->
+    getter.invoke(runTask).set(runSyncService)
+    runTask.usesService(runSyncService)
+}
+
+// Ensure that a normal CI build also configures the actual launch tasks and
+// verifies their service bindings, even without starting a graphical client.
+def verifyRunSync = tasks.register('verifyLoomRunSync') {
+    group = 'verification'
+    usesService(runSyncService)
+    def runTasks = ['runClient', 'runServer'].collect { tasks.named(it).get() }
+    doLast {
+        runTasks.each { runTask ->
+            def service = getter.invoke(runTask).get()
+            if (!syncType.isInstance(service) || service != runSyncService.get()) {
+                throw new GradleException("Invalid Loom run service for ${runTask.path}")
+            }
+        }
+        logger.lifecycle("Verified client and server run services for ${project.path}")
+    }
+}
+tasks.named('check') { dependsOn verifyRunSync }
