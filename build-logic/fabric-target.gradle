@@ -23,7 +23,15 @@ dependencies {
         add(remapped ? 'modRuntimeOnly' : 'runtimeOnly', "maven.modrinth:jei:${jeiCoordinate}")
     }
 }
-fabricApi { configureDataGeneration { client = true } }
+fabricApi {
+    // Client-side data generation was introduced in Loom 1.9; the old
+    // family uses Loom 1.8 on Gradle 8.10.
+    if (cfg['deps.minecraft'] == '1.20.1') {
+        configureDataGeneration()
+    } else {
+        configureDataGeneration { client = true }
+    }
+}
 loom {
     runs {
         configureEach { ideConfigGenerated = false }
