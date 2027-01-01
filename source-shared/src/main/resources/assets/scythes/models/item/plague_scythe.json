@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/handheld",
+  "parent": "scythes:item/scythe_3d_shared",
   "textures": {
-    "layer0": "scythes:item/plague_scythe"
+    "scythe": "scythes:item/scythe_3d/plague_scythe"
   }
 }

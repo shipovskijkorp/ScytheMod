@@ -1003,5 +1003,59 @@ class IdeaTests(unittest.TestCase):
             self.assertTrue(write_if_changed(path, 'two'))
 
 
+class ScytheModelTests(unittest.TestCase):
+    def test_shared_geometry_and_all_texture_variants(self):
+        import struct
+        props = sl.load_properties()
+        base = 'src/main/resources/assets/scythes/'
+        variants = ('bloody', 'fire', 'frozen', 'golden', 'withering', 'plague',
+                    'toxic', 'light', 'shadow')
+        for target in sl.target_ids(props):
+            with self.subTest(target=target):
+                layout = sl.target_layout(target, props)
+
+                def resource(path):
+                    result = layout.resolve(base + path)
+                    self.assertIsNotNone(result, path)
+                    return result
+
+                def model(name):
+                    return json.loads(resource(f'models/item/{name}.json').read_text(encoding='utf-8'))
+
+                common = model('scythe_3d_shared')
+                farmer = model('farmer_scythe')
+                self.assertEqual(1796, len(common['elements']))
+                self.assertEqual(1720, len(farmer['elements']))
+                self.assertNotEqual(common['elements'], farmer['elements'])
+                for geom in (common, farmer):
+                    for element in geom['elements']:
+                        for axis_min, axis_max in zip(element['from'], element['to']):
+                            self.assertTrue(-16 <= axis_min <= axis_max <= 32)
+                        self.assertTrue(element['faces'])
+                        for face in element['faces'].values():
+                            self.assertEqual('#scythe', face['texture'])
+                            self.assertTrue(all(0 <= uv <= 16 for uv in face['uv']))
+
+                for variant in (*variants, 'farmer'):
+                    name = f'{variant}_scythe'
+                    child = model(name)
+                    if variant != 'farmer':
+                        self.assertEqual('scythes:item/scythe_3d_shared', child['parent'])
+                        self.assertNotIn('elements', child)
+                    texture = child['textures']['scythe']
+                    texture_variant = 'plague' if variant == 'toxic' else variant
+                    self.assertEqual(f'scythes:item/scythe_3d/{texture_variant}_scythe', texture)
+                    data = resource('textures/' + texture.split(':')[1] + '.png').read_bytes()
+                    self.assertEqual(b'\x89PNG\r\n\x1a\n', data[:8])
+                    self.assertEqual((512, 512), struct.unpack('>II', data[16:24]))
+
+                for variant in ('light', 'shadow'):
+                    item = json.loads(resource(f'items/{variant}_scythe.json').read_text(encoding='utf-8'))
+                    self.assertEqual(f'scythes:item/{variant}_scythe', item['model']['model'])
+                    for lang in ('en_us', 'ru_ru'):
+                        locale = sl.merged_language(layout, base + f'lang/{lang}.json', props)
+                        self.assertIn(f'item.scythes.{variant}_scythe', locale)
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

@@ -65,6 +65,8 @@ public class ScytheMod implements ModInitializer {
 	public static final Item FROZEN_SCYTHE = new FrozenScytheItem(ScytheMaterial.configure(new Item.Settings()));
 	public static final Item FARMER_SCYTHE = new FarmerScytheItem(ScytheMaterial.configureBase(new Item.Settings()));
 public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configure(new Item.Settings()));
+	public static final Item LIGHT_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings()));
+	public static final Item SHADOW_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings()));
 	public static final Item GUIDE_BOOK = new GuideBookItem(new Item.Settings().maxCount(1));
 
 	public static final EntityType<ToxicOrbEntity> TOXIC_ORB = FabricEntityTypeBuilder
@@ -118,7 +120,7 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 	public static final Identifier SCYTHE_ITEM_GROUP_ID = id("scythes");
 	public static ItemGroup SCYTHE_ITEM_GROUP;
 
-	private static final Item[] TAB_ICON_ITEMS = new Item[] { BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE, FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE };
+	private static final Item[] TAB_ICON_ITEMS = new Item[] { BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE, FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE, LIGHT_SCYTHE, SHADOW_SCYTHE };
 
 	public static final RegistryEntry<StatusEffect> BLEEDING =
 			Registry.registerReference(Registries.STATUS_EFFECT, id("bleeding"), new BleedingEffect());
@@ -148,6 +150,8 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 		Registry.register(Registries.ITEM, id("frozen_scythe"), FROZEN_SCYTHE);
 		Registry.register(Registries.ITEM, id("farmer_scythe"), FARMER_SCYTHE);
 		Registry.register(Registries.ITEM, id("fire_scythe"), FIRE_SCYTHE);
+		Registry.register(Registries.ITEM, id("light_scythe"), LIGHT_SCYTHE);
+		Registry.register(Registries.ITEM, id("shadow_scythe"), SHADOW_SCYTHE);
 		Registry.register(Registries.ITEM, id("guide_book"), GUIDE_BOOK);
 		Registry.register(Registries.ENTITY_TYPE, id("toxic_orb"), TOXIC_ORB);
 		Registry.register(Registries.ENTITY_TYPE, id("fireball"), FIREBALL);
@@ -181,6 +185,8 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 							entries.add(FROZEN_SCYTHE);
 							entries.add(FARMER_SCYTHE);
 							entries.add(FIRE_SCYTHE);
+							entries.add(LIGHT_SCYTHE);
+							entries.add(SHADOW_SCYTHE);
 							entries.add(BLOODY_ESSENCE);
 							entries.add(TOXIC_ESSENCE);
 							entries.add(WITHERING_ESSENCE);

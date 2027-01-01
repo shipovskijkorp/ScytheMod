@@ -68,6 +68,8 @@ public class ScytheMod implements ModInitializer {
     public static final Item FARMER_SCYTHE = registerItem("farmer_scythe", FarmerScytheItem::new,
             ScytheMaterial.configureBase(itemSettings("farmer_scythe")));
     public static final Item FIRE_SCYTHE = registerItem("fire_scythe", FireScytheItem::new, scytheSettings("fire_scythe"));
+    public static final Item LIGHT_SCYTHE = registerItem("light_scythe", ScytheSwordItem::new, scytheSettings("light_scythe"));
+    public static final Item SHADOW_SCYTHE = registerItem("shadow_scythe", ScytheSwordItem::new, scytheSettings("shadow_scythe"));
     public static final Item GUIDE_BOOK = registerItem("guide_book", GuideBookItem::new, itemSettings("guide_book").maxCount(1));
 
     private static final RegistryKey<EntityType<?>> TOXIC_ORB_KEY = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id("toxic_orb"));
@@ -132,7 +134,7 @@ public class ScytheMod implements ModInitializer {
     public static ItemGroup SCYTHE_ITEM_GROUP;
 
     private static final Item[] TAB_ICON_ITEMS = new Item[] {
-            BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE, FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE
+            BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE, FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE, LIGHT_SCYTHE, SHADOW_SCYTHE
     };
 
     public static final RegistryEntry<StatusEffect> BLEEDING =
@@ -175,6 +177,8 @@ public class ScytheMod implements ModInitializer {
                             entries.add(FROZEN_SCYTHE);
                             entries.add(FARMER_SCYTHE);
 							entries.add(FIRE_SCYTHE);
+							entries.add(LIGHT_SCYTHE);
+							entries.add(SHADOW_SCYTHE);
                             entries.add(BLOODY_ESSENCE);
                             entries.add(TOXIC_ESSENCE);
                             entries.add(WITHERING_ESSENCE);

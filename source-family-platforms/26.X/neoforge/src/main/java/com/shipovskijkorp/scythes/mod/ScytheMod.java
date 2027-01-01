@@ -17,6 +17,7 @@ import com.shipovskijkorp.scythes.mod.item.FrozenScytheItem;
 import com.shipovskijkorp.scythes.mod.item.GoldenScytheItem;
 import com.shipovskijkorp.scythes.mod.item.GuideBookItem;
 import com.shipovskijkorp.scythes.mod.item.ScytheMaterial;
+import com.shipovskijkorp.scythes.mod.item.ScytheSwordItem;
 import com.shipovskijkorp.scythes.mod.item.ToxicScytheItem;
 import com.shipovskijkorp.scythes.mod.item.WitheringScytheItem;
 import com.shipovskijkorp.scythes.mod.network.ModPackets;
@@ -62,6 +63,8 @@ public class ScytheMod {
     public static Item FROZEN_SCYTHE;
     public static Item FARMER_SCYTHE;
     public static Item FIRE_SCYTHE;
+    public static Item LIGHT_SCYTHE;
+    public static Item SHADOW_SCYTHE;
     public static Item GUIDE_BOOK;
 
     public static EntityType<ToxicOrbEntity> TOXIC_ORB;
@@ -126,6 +129,10 @@ public class ScytheMod {
                 () -> FARMER_SCYTHE = new FarmerScytheItem(ScytheMaterial.configureBase(itemSettings("farmer_scythe"))));
         event.register(Registries.ITEM, id("fire_scythe"),
                 () -> FIRE_SCYTHE = new FireScytheItem(scytheSettings("fire_scythe")));
+        event.register(Registries.ITEM, id("light_scythe"),
+                () -> LIGHT_SCYTHE = new ScytheSwordItem(scytheSettings("light_scythe")));
+        event.register(Registries.ITEM, id("shadow_scythe"),
+                () -> SHADOW_SCYTHE = new ScytheSwordItem(scytheSettings("shadow_scythe")));
         event.register(Registries.ITEM, id("guide_book"),
                 () -> GUIDE_BOOK = new GuideBookItem(itemSettings("guide_book").stacksTo(1)));
 
@@ -199,6 +206,8 @@ public class ScytheMod {
                     entries.accept(FROZEN_SCYTHE);
                     entries.accept(FARMER_SCYTHE);
                     entries.accept(FIRE_SCYTHE);
+                    entries.accept(LIGHT_SCYTHE);
+                    entries.accept(SHADOW_SCYTHE);
                     entries.accept(BLOODY_ESSENCE);
                     entries.accept(TOXIC_ESSENCE);
                     entries.accept(WITHERING_ESSENCE);
@@ -234,7 +243,7 @@ public class ScytheMod {
     public static ItemStack createRotatingTabIcon() {
         Item[] items = {
                 BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE,
-                FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE
+                FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE, LIGHT_SCYTHE, SHADOW_SCYTHE
         };
         int index = (int) ((System.currentTimeMillis() / ScytheBalance.Presentation.TAB_ICON_INTERVAL_MS) % items.length);
         Item item = items[index];

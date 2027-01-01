@@ -20,6 +20,8 @@ public final class ScytheItemUtil {
                 || item instanceof GoldenScytheItem
                 || item instanceof FrozenScytheItem
                 || item instanceof FarmerScytheItem
+                || item == ScytheMod.LIGHT_SCYTHE
+                || item == ScytheMod.SHADOW_SCYTHE
                 || item == ScytheMod.PLAGUE_SCYTHE;
     }
 

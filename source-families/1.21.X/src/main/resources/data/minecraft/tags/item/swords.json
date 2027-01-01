@@ -6,6 +6,8 @@
     "scythes:withering_scythe",
     "scythes:golden_scythe",
     "scythes:frozen_scythe",
-    "scythes:plague_scythe"
+    "scythes:plague_scythe",
+    "scythes:light_scythe",
+    "scythes:shadow_scythe"
   ]
 }

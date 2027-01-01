@@ -62,6 +62,8 @@ public class ScytheMod implements ModInitializer {
 	public static final Item FROZEN_SCYTHE = new FrozenScytheItem(ScytheMaterial.configure(new Item.Settings()));
 	public static final Item FARMER_SCYTHE = new FarmerScytheItem(ScytheMaterial.configureBase(new Item.Settings()));
 public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configure(new Item.Settings()));
+	public static final Item LIGHT_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings()));
+	public static final Item SHADOW_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings()));
 	public static final Item GUIDE_BOOK = new GuideBookItem(new Item.Settings().maxCount(1));
 
 	public static final EntityType<IceSpikeEntity> ICE_SPIKE = FabricEntityTypeBuilder
@@ -118,7 +120,7 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 	public static final Identifier SCYTHE_ITEM_GROUP_ID = new Identifier(MOD_ID, "scythes");
 	public static ItemGroup SCYTHE_ITEM_GROUP;
 
-	private static final Item[] TAB_ICON_ITEMS = new Item[] { BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE, FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE };
+	private static final Item[] TAB_ICON_ITEMS = new Item[] { BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE, FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE, LIGHT_SCYTHE, SHADOW_SCYTHE };
 
 	public static final StatusEffect BLEEDING = new BleedingEffect();
 	public static final StatusEffect NO_JUMP = new NoJumpEffect();
@@ -140,6 +142,8 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 		Registry.register(Registries.ITEM, new Identifier(MOD_ID, "frozen_scythe"), FROZEN_SCYTHE);
 		Registry.register(Registries.ITEM, new Identifier(MOD_ID, "farmer_scythe"), FARMER_SCYTHE);
 		Registry.register(Registries.ITEM, new Identifier(MOD_ID, "fire_scythe"), FIRE_SCYTHE);
+		Registry.register(Registries.ITEM, new Identifier(MOD_ID, "light_scythe"), LIGHT_SCYTHE);
+		Registry.register(Registries.ITEM, new Identifier(MOD_ID, "shadow_scythe"), SHADOW_SCYTHE);
 		Registry.register(Registries.ITEM, new Identifier(MOD_ID, "guide_book"), GUIDE_BOOK);
 		Registry.register(Registries.ENTITY_TYPE, new Identifier(MOD_ID, "ice_spike"), ICE_SPIKE);
 		Registry.register(Registries.ENTITY_TYPE, new Identifier(MOD_ID, "toxic_orb"), TOXIC_ORB);
@@ -183,6 +187,8 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 							entries.add(FROZEN_SCYTHE);
 							entries.add(FARMER_SCYTHE);
 							entries.add(FIRE_SCYTHE);
+							entries.add(LIGHT_SCYTHE);
+							entries.add(SHADOW_SCYTHE);
 							entries.add(BLOODY_ESSENCE);
 							entries.add(TOXIC_ESSENCE);
 							entries.add(WITHERING_ESSENCE);

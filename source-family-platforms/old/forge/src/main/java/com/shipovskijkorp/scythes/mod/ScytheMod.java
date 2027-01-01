@@ -66,6 +66,8 @@ public class ScytheMod {
     public static Item FROZEN_SCYTHE;
     public static Item FARMER_SCYTHE;
     public static Item FIRE_SCYTHE;
+    public static Item LIGHT_SCYTHE;
+    public static Item SHADOW_SCYTHE;
     public static Item GUIDE_BOOK;
 
     public static EntityType<IceSpikeEntity> ICE_SPIKE;
@@ -133,6 +135,10 @@ public class ScytheMod {
                 () -> FARMER_SCYTHE = new FarmerScytheItem(ScytheMaterial.configureBase(new Item.Settings())));
         event.register(RegistryKeys.ITEM, id("fire_scythe"),
                 () -> FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configure(new Item.Settings())));
+        event.register(RegistryKeys.ITEM, id("light_scythe"),
+                () -> LIGHT_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings())));
+        event.register(RegistryKeys.ITEM, id("shadow_scythe"),
+                () -> SHADOW_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings())));
         event.register(RegistryKeys.ITEM, id("guide_book"),
                 () -> GUIDE_BOOK = new GuideBookItem(new Item.Settings().maxCount(1)));
 
@@ -226,6 +232,8 @@ public class ScytheMod {
                     entries.add(FROZEN_SCYTHE);
                     entries.add(FARMER_SCYTHE);
                     entries.add(FIRE_SCYTHE);
+                    entries.add(LIGHT_SCYTHE);
+                    entries.add(SHADOW_SCYTHE);
                     entries.add(BLOODY_ESSENCE);
                     entries.add(TOXIC_ESSENCE);
                     entries.add(WITHERING_ESSENCE);
@@ -241,7 +249,7 @@ public class ScytheMod {
     public static ItemStack createRotatingTabIcon() {
         Item[] tabIconItems = new Item[] {
                 BLOODY_SCYTHE, TOXIC_SCYTHE, WITHERING_SCYTHE, GOLDEN_SCYTHE,
-                FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE
+                FROZEN_SCYTHE, FARMER_SCYTHE, FIRE_SCYTHE, LIGHT_SCYTHE, SHADOW_SCYTHE
         };
         int index = (int) ((System.currentTimeMillis() / ScytheBalance.Presentation.TAB_ICON_INTERVAL_MS) % tabIconItems.length);
         Item item = tabIconItems[index];

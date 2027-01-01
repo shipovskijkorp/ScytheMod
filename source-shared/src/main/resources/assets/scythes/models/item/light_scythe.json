@@ -1,0 +1,6 @@
+{
+  "parent": "scythes:item/scythe_3d_shared",
+  "textures": {
+    "scythe": "scythes:item/scythe_3d/light_scythe"
+  }
+}
