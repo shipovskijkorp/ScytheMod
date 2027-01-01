@@ -216,8 +216,8 @@ registrations or runtime directories.
 
 The 26.4.1 targets reuse the 26.3 target overlays for shared 26.3+ recipe, advancement and item changes; version directives select the 26.4.1 API paths without duplicating complete sources and resources.
 
-Fabric and NeoForge 1.21.1/1.21.11 share `builds/1.21.X` on Gradle 8.14.3.
-Fabric Loom 1.13 and Architectury Loom 1.13 retain the original Yarn / NeoForge
+Fabric and NeoForge 1.21.1/1.21.11 share `builds/1.21.X` on Gradle 9.2.0.
+Fabric Loom 1.14 and Architectury Loom 1.13 retain the original Yarn / NeoForge
 Yarn-patch mappings. Fabric and NeoForge 26.1.2, 26.2, 26.3 and 26.4.1 share
 `builds/26.X` on Gradle 9.8.0, using Fabric Loom 1.19 and ModDevGradle 2
 respectively. Loader-specific registration, events, payload networking, rendering,
