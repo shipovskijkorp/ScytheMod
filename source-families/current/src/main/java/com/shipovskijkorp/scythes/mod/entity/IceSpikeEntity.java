@@ -118,7 +118,11 @@ public final class IceSpikeEntity extends AbstractArrow {
                 getX(),
                 getY(),
                 getZ(),
+//? if >=26.4.1 {
+                SoundEvents.GLASS.breakSound().orElseThrow(),
+//? } else {
                 SoundEvents.GLASS_BREAK,
+//? }
                 SoundSource.PLAYERS,
                 0.7F,
                 1.6F

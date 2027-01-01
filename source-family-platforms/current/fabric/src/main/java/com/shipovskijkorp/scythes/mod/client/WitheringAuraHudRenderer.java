@@ -7,7 +7,11 @@ import net.minecraft.network.chat.Component;
 
 public class WitheringAuraHudRenderer {
     public static void register() {
+//? if >=26.4.1 {
+        HudElementRegistry.addLast(ScytheMod.id("withering_aura_hud"), context -> {
+//? } else {
         HudElementRegistry.addLast(ScytheMod.id("withering_aura_hud"), (context, tickCounter) -> {
+//? }
             if (!WitheringAuraHudState.isActive() || !HeldScytheHudUtil.isHoldingWitheringScythe()) return;
             Minecraft client = Minecraft.getInstance();
             if (client.player == null) return;

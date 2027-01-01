@@ -18,8 +18,19 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+//? if >=26.4.1 {
+import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.world.entity.monster.skeleton.WitherSkeleton;
+import com.shipovskijkorp.scythes.mod.entity.ToxicOrbEntity;
+import com.shipovskijkorp.scythes.mod.entity.FireballEntity;
+import com.shipovskijkorp.scythes.mod.entity.IceSpikeEntity;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+//? } else {
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+//? }
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent;
 import net.neoforged.neoforge.common.NeoForge;
@@ -35,7 +46,17 @@ public final class ScytheModClient {
         FarmerScytheItem.installTooltipAppender(ScytheTooltips::append);
 
         modBus.addListener(this::registerKeyMappings);
+//? if >=26.4.1 {
+        DeferredRegister<EntityRendererProvider<?>> renderers = DeferredRegister.create(
+                ClientRegistries.ENTITY_RENDERER, ScytheMod.MOD_ID);
+        renderers.register("toxic_orb", () -> (EntityRendererProvider<ToxicOrbEntity>) ThrownItemRenderer::new);
+        renderers.register("fireball", () -> (EntityRendererProvider<FireballEntity>) ThrownItemRenderer::new);
+        renderers.register("ice_spike", () -> (EntityRendererProvider<IceSpikeEntity>) IceSpikeEntityRenderer::new);
+        renderers.register("withering_minion", () -> (EntityRendererProvider<WitherSkeleton>) WitherSkeletonRenderer::new);
+        renderers.register(modBus);
+//? } else {
         modBus.addListener(this::registerEntityRenderers);
+//? }
         modBus.addListener(this::registerGuiLayers);
         modBus.addListener(this::registerClientPayloadHandlers);
 
@@ -53,6 +74,9 @@ public final class ScytheModClient {
         event.register(scytheAbilityKey);
     }
 
+//? if >=26.4.1 {
+    private void registerGuiLayers(RegisterHudLayersEvent event) {
+//? } else {
     private void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ScytheMod.TOXIC_ORB, ThrownItemRenderer::new);
         event.registerEntityRenderer(ScytheMod.FIREBALL, ThrownItemRenderer::new);
@@ -61,6 +85,7 @@ public final class ScytheModClient {
     }
 
     private void registerGuiLayers(RegisterGuiLayersEvent event) {
+//? }
         event.registerAboveAll(ScytheMod.id("blood_harvest_hud"), BloodHarvestHudRenderer::render);
         event.registerAboveAll(ScytheMod.id("toxic_aura_hud"), ToxicAuraHudRenderer::render);
         event.registerAboveAll(ScytheMod.id("withering_aura_hud"), WitheringAuraHudRenderer::render);

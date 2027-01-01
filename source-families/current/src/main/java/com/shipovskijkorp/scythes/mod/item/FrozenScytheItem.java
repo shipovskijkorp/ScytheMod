@@ -28,7 +28,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+//? if >=26.4.1 {
+import org.jspecify.annotations.Nullable;
+//? } else {
 import org.jetbrains.annotations.Nullable;
+//? }
 
 public final class FrozenScytheItem extends ScytheSwordItem {
 

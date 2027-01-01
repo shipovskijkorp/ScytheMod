@@ -11,7 +11,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+//? if >=26.4.1 {
+import net.minecraft.client.gui.GuiPipeline;
+//? } else {
 import net.minecraft.client.renderer.RenderPipelines;
+//? }
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -77,8 +81,15 @@ public final class GuideScreen extends Screen {
     }
 
     @Override
+//? if >=26.4.1 {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int mouseX = graphics.mouseX();
+        int mouseY = graphics.mouseY();
+//? } else {
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+//? }
         clickRegions.clear();
         hoveredRecipeName = null;
 
@@ -275,12 +286,18 @@ public final class GuideScreen extends Screen {
 
     private static void drawTexture(GuiGraphicsExtractor graphics, Identifier texture, int x, int y,
         float u, float v, int width, int height, int textureWidth, int textureHeight) {
+//? if >=26.4.1 {
+        graphics.blit(GuiPipeline.TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+//? } else {
         graphics.blit(RenderPipelines.GUI_TEXTURED, texture, x, y, u, v, width, height, textureWidth, textureHeight);
+//? }
     }
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-//? if >=26.3 {
+//? if >=26.4.1 {
+        if (event.isLeftMouse()) {
+//? } else if >=26.3 {
         if (event.button() == 1) {
 //? } else {
         if (event.button() == 0) {

@@ -40,13 +40,35 @@ public abstract class AdvancementWidgetMixin {
     @Unique private static final Map<AdvancementTab, Map<String, WeakReference<AdvancementWidget>>> SCYTHES_WIDGETS = new WeakHashMap<>();
     @Unique private static final Map<AdvancementTab, Set<String>> SCYTHES_COMPLETED = new WeakHashMap<>();
 
+//? if >=26.4.1 {
+    @Unique private AdvancementTab tab;
+//? } else {
     @Shadow @Final private AdvancementTab tab;
+//? }
     @Shadow @Final private AdvancementNode advancementNode;
     @Shadow @Final @Mutable private int x;
     @Shadow @Final @Mutable private int y;
 
     @Unique private String scythes$advancementId;
 
+//? if >=26.4.1 {
+    @Inject(method = "<init>", at = @At("TAIL"))
+    private void scythes$positionMastery(Minecraft minecraft, AdvancementNode advancementNode,
+                                         DisplayInfo display, CallbackInfo ci) {
+        scythes$advancementId = advancementNode.holder().id().toString();
+        if (SCYTHES_MASTERY.equals(scythes$advancementId)) x = SCYTHES_MASTERY_X;
+    }
+
+    @Inject(method = "attachToParent", at = @At("HEAD"))
+    private void scythes$attachTab(AdvancementTab owner, CallbackInfo ci) {
+        tab = owner;
+        scythes$register(owner, scythes$advancementId, (AdvancementWidget) (Object) this);
+        if (SCYTHES_MASTERY.equals(scythes$advancementId)) {
+            AdvancementWidget root = scythes$lookup(owner, SCYTHES_ROOT);
+            if (root != null) y = root.getY();
+        }
+    }
+//? } else {
     @Inject(method = "<init>", at = @At("TAIL"))
     private void scythes$positionMastery(AdvancementTab tab, Minecraft minecraft, AdvancementNode advancementNode,
                                          DisplayInfo display, CallbackInfo ci) {
@@ -58,6 +80,7 @@ public abstract class AdvancementWidgetMixin {
         AdvancementWidget root = scythes$lookup(tab, SCYTHES_ROOT);
         if (root != null) y = root.getY();
     }
+//? }
 
     @Inject(method = "extractConnectivity", at = @At("HEAD"), cancellable = true)
     private void scythes$renderMasteryArrows(GuiGraphicsExtractor graphics, int originX, int originY, boolean border, CallbackInfo ci) {
@@ -91,8 +114,13 @@ public abstract class AdvancementWidgetMixin {
     }
 
     @Inject(method = "extractHover", at = @At("HEAD"), cancellable = true)
+//? if >=26.4.1 {
+    private void scythes$hideMasteryHover(GuiGraphicsExtractor graphics, int originX, int originY, float fade,
+                                           int screenX, int screenY, int extra, CallbackInfo ci) {
+//? } else {
     private void scythes$hideMasteryHover(GuiGraphicsExtractor graphics, int originX, int originY, float fade,
                                            int screenX, int screenY, CallbackInfo ci) {
+//? }
         if (SCYTHES_MASTERY.equals(scythes$advancementId) && !scythes$isMasteryRevealed(tab)) ci.cancel();
     }
 

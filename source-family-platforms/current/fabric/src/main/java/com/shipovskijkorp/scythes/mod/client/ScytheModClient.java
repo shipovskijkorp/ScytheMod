@@ -11,7 +11,14 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+//? if >=26.4.1 {
+import net.minecraft.client.core.registries.BuiltInClientRegistries;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.core.Registry;
+import net.minecraft.world.entity.Entity;
+//? } else {
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+//? }
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
@@ -33,15 +40,30 @@ public class ScytheModClient implements ClientModInitializer {
         return scytheAbilityKey.getTranslatedKeyMessage().copy().withStyle(formatting);
     }
 
+//? if >=26.4.1 {
+    private static <T extends Entity> void registerRenderer(net.minecraft.world.entity.EntityType<? extends T> type,
+                                                           EntityRendererProvider<T> renderer) {
+        Registry.register(BuiltInClientRegistries.ENTITY_RENDERER,
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(type), renderer);
+    }
+//? }
+
     @Override
     public void onInitializeClient() {
         GuideBookItem.installClientOpener(GuideScreen::open);
         ScytheSwordItem.installTooltipAppender(ScytheTooltips::append);
         FarmerScytheItem.installTooltipAppender(ScytheTooltips::append);
+//? if >=26.4.1 {
+        registerRenderer(ScytheMod.TOXIC_ORB, ThrownItemRenderer::new);
+        registerRenderer(ScytheMod.FIREBALL, ThrownItemRenderer::new);
+        registerRenderer(ScytheMod.ICE_SPIKE, IceSpikeEntityRenderer::new);
+        registerRenderer(ScytheMod.WITHERING_MINION, WitherSkeletonRenderer::new);
+//? } else {
         EntityRendererRegistry.register(ScytheMod.TOXIC_ORB, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ScytheMod.FIREBALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ScytheMod.ICE_SPIKE, IceSpikeEntityRenderer::new);
         EntityRendererRegistry.register(ScytheMod.WITHERING_MINION, WitherSkeletonRenderer::new);
+//? }
 
         BloodHarvestHudRenderer.register();
         ToxicAuraHudRenderer.register();

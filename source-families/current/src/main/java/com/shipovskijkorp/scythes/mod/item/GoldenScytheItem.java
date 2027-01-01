@@ -13,7 +13,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+//? if <26.4.1 {
 import net.minecraft.util.Mth;
+//? }
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -64,7 +66,11 @@ public class GoldenScytheItem extends ScytheSwordItem {
 
         GoldenLootMarkTracker.mark(target, player);
 
+//? if >=26.4.1 {
+        float damage = Math.clamp(
+//? } else {
         float damage = Mth.clamp(
+//? }
                 target.getMaxHealth() * ScytheBalance.Golden.MIDAS_DAMAGE_FRACTION,
                 ScytheBalance.Golden.MIDAS_MIN_DAMAGE,
                 ScytheBalance.Golden.MIDAS_MAX_DAMAGE

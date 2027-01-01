@@ -1,6 +1,8 @@
 package com.shipovskijkorp.scythes.mod.client;
 
+//? if <26.4.1 {
 import net.minecraft.client.DeltaTracker;
+//? }
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
@@ -8,7 +10,11 @@ import net.minecraft.network.chat.Component;
 public final class BloodHarvestHudRenderer {
     private BloodHarvestHudRenderer() {}
 
+//? if >=26.4.1 {
+    public static void render(GuiGraphicsExtractor context) {
+//? } else {
     public static void render(GuiGraphicsExtractor context, DeltaTracker tickCounter) {
+//? }
         if (!BloodHarvestHudState.isActive() || !HeldScytheHudUtil.isHoldingBloodScythe()) return;
         Minecraft client = Minecraft.getInstance();
         if (client.player == null) return;

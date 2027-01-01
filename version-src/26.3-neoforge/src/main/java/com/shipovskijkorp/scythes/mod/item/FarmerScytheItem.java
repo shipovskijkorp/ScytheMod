@@ -19,7 +19,11 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+//? if >=26.4.1 {
+import org.jspecify.annotations.Nullable;
+//? } else {
 import org.jetbrains.annotations.Nullable;
+//? }
 
 /** Netherite-hoe based utility scythe for farming. */
 public class FarmerScytheItem extends Item {

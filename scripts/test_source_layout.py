@@ -40,12 +40,14 @@ class MatrixTests(unittest.TestCase):
             '26.1.2-fabric',
             '26.2-fabric',
             '26.3-fabric',
+            '26.4.1-fabric',
             '1.20.1-forge',
             '1.21.1-neoforge',
             '1.21.11-neoforge',
             '26.1.2-neoforge',
             '26.2-neoforge',
             '26.3-neoforge',
+            '26.4.1-neoforge',
         ]
         self.assertEqual(expected_order, [row['target'] for row in rows])
         for platform in ('fabric', 'forge', 'neoforge'):
@@ -96,12 +98,14 @@ class MatrixTests(unittest.TestCase):
             'Publish 26.1.2 Fabric',
             'Publish 26.2 Fabric',
             'Publish 26.3 Fabric',
+            'Publish 26.4.1 Fabric',
             'Publish 1.20.1 Forge',
             'Publish 1.21.1 NeoForge',
             'Publish 1.21.11 NeoForge',
             'Publish 26.1.2 NeoForge',
             'Publish 26.2 NeoForge',
             'Publish 26.3 NeoForge',
+            'Publish 26.4.1 NeoForge',
         ]
         positions = [publish.index('- name: ' + name) for name in expected_steps]
         self.assertEqual(sorted(positions), positions)
@@ -121,7 +125,7 @@ class MatrixTests(unittest.TestCase):
         self.assertIn('needs: [metadata, wait_after_fabric]', forge_section)
         self.assertIn('needs: [metadata, publish_forge]', neoforge_section)
         dependency_input = 'dependencies: ' + '${{ needs.metadata.outputs.fabric_dependencies }}'
-        self.assertEqual(6, fabric_section.count(dependency_input))
+        self.assertEqual(7, fabric_section.count(dependency_input))
         self.assertNotIn('dependencies:', forge_section)
         self.assertNotIn('dependencies:', neoforge_section)
 
@@ -320,6 +324,8 @@ class MaterializationTests(unittest.TestCase):
             '26.2-neoforge': 'isWearingSafeArmor',
             '26.3-fabric': 'isWearingSafeArmor',
             '26.3-neoforge': 'isWearingSafeArmor',
+            '26.4.1-fabric': 'isWearingSafeArmor',
+            '26.4.1-neoforge': 'isWearingSafeArmor',
         }
         self.assertEqual(set(sl.target_ids(self.props)), set(expected))
         with tempfile.TemporaryDirectory() as tmp:
@@ -442,10 +448,46 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
                     self.assertIn('ScytheDamageTypes.withering(self.getEntityWorld(), owner)', living)
                     self.assertNotIn('ScytheDamageTypes.withering(self.getWorld(), owner)', living)
 
+    def test_2641_client_registry_hud_and_combat_api(self):
+        props = sl.load_properties()
+        with tempfile.TemporaryDirectory() as tmp:
+            for platform in ('fabric', 'neoforge'):
+                target = f'26.4.1-{platform}'
+                with self.subTest(target=target):
+                    layout = sl.target_layout(target, props)
+                    self.assertEqual(sl.target_layout(f'26.3-{platform}', props).overlay_root, layout.overlay_root)
+                    out = sl.materialize_target(target, Path(tmp) / target, props)
+                    base = out / 'src/main/java/com/shipovskijkorp/scythes/mod'
+                    guide = (base / 'client/guide/GuideScreen.java').read_text(encoding='utf-8')
+                    self.assertIn('extractRenderState(GuiGraphicsExtractor graphics)', guide)
+                    self.assertIn('GuiPipeline.TEXTURED', guide)
+                    self.assertIn('event.isLeftMouse()', guide)
+                    self.assertNotIn('event.button() ==', guide)
+                    advancement = (base / 'mixin/AdvancementWidgetMixin.java').read_text(encoding='utf-8')
+                    self.assertIn('method = "attachToParent"', advancement)
+                    self.assertNotIn('@Shadow @Final private AdvancementTab tab', advancement)
+                    self.assertIn('int screenX, int screenY, int extra, CallbackInfo ci', advancement)
+                    damages = (base / 'util/ScytheDamageTypes.java').read_text(encoding='utf-8')
+                    self.assertNotIn('damageSources().source(', damages)
+                    self.assertIn('lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow', damages)
+                    ice = (base / 'entity/IceSpikeEntity.java').read_text(encoding='utf-8')
+                    self.assertIn('SoundEvents.GLASS.breakSound()', ice)
+                    client = (base / 'client/ScytheModClient.java').read_text(encoding='utf-8')
+                    if platform == 'fabric':
+                        self.assertIn('BuiltInClientRegistries.ENTITY_RENDERER', client)
+                        self.assertNotIn('EntityRendererRegistry', client)
+                    else:
+                        self.assertIn('ClientRegistries.ENTITY_RENDERER', client)
+                        self.assertIn('RegisterHudLayersEvent', client)
+                        self.assertNotIn('RegisterGuiLayersEvent', client)
+                    for name in ('BloodHarvest', 'ToxicAura', 'WitheringAura'):
+                        hud = (base / f'client/{name}HudRenderer.java').read_text(encoding='utf-8')
+                        self.assertNotIn('tickCounter', hud)
+
     def test_current_dimension_key_api_materializes_for_all_targets(self):
         props = sl.load_properties()
         with tempfile.TemporaryDirectory() as tmp:
-            for target in ('26.1.2-fabric', '26.1.2-neoforge', '26.2-fabric', '26.2-neoforge', '26.3-fabric', '26.3-neoforge'):
+            for target in ('26.1.2-fabric', '26.1.2-neoforge', '26.2-fabric', '26.2-neoforge', '26.3-fabric', '26.3-neoforge', '26.4.1-fabric', '26.4.1-neoforge'):
                 with self.subTest(target=target):
                     out = sl.materialize_target(target, Path(tmp) / target, props)
                     farmer = (out / 'src/main/java/com/shipovskijkorp/scythes/mod/ability/FarmerHarvestHandler.java').read_text(encoding='utf-8')
@@ -710,6 +752,8 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
             '26.2-neoforge': 'DataComponents.POTION_CONTENTS',
             '26.3-neoforge': 'DataComponents.POTION_CONTENTS',
             '26.3-fabric': 'DataComponents.POTION_CONTENTS',
+            '26.4.1-fabric': 'DataComponents.POTION_CONTENTS',
+            '26.4.1-neoforge': 'DataComponents.POTION_CONTENTS',
         }
         with tempfile.TemporaryDirectory() as tmp:
             for target in sl.target_ids(props):
@@ -780,6 +824,7 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
             '26.1.2-neoforge': ('26.1.2-fabric', '26.1.2.109', '[26.1.2.109,)', '[26.1.2]'),
             '26.2-neoforge': ('26.2-fabric', '26.2.0.88', '[26.2.0.88,)', '[26.2]'),
             '26.3-neoforge': ('26.3-fabric', '26.3.0.1-beta', '[26.3.0.1-beta,)', '[26.3]'),
+            '26.4.1-neoforge': ('26.4.1-fabric', '26.4.1.3-beta', '[26.4.1.3-beta,)', '[26.4.1]'),
         }
         for target, (fabric_target, neoforge_version, neoforge_range, minecraft_range) in targets.items():
             with self.subTest(target=target):
@@ -834,7 +879,7 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
                     self.assertIn('RegisterClientPayloadHandlersEvent', java)
                     self.assertIn('ClientPacketDistributor.sendToServer', java)
 
-                    if target == '26.3-neoforge':
+                    if target in ('26.3-neoforge', '26.4.1-neoforge'):
                         farmer = (out / 'src/main/java/com/shipovskijkorp/scythes/mod/ability/FarmerHarvestHandler.java').read_text(encoding='utf-8')
                         welcome = (out / 'src/main/java/com/shipovskijkorp/scythes/mod/ability/WelcomeAdvancementHandler.java').read_text(encoding='utf-8')
                         frozen_heart = (out / 'src/main/java/com/shipovskijkorp/scythes/mod/ability/FrozenHeartDropHandler.java').read_text(encoding='utf-8')

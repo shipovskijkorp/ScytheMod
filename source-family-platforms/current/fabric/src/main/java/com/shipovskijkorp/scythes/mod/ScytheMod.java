@@ -179,7 +179,9 @@ public class ScytheMod implements ModInitializer {
         ScytheAbilityC2SPacket.register();
         FabricServerHooks.register();
 
-//? if >=26.3 {
+//? if >=26.4.1 {
+        LOGGER.info("ScytheMod initialized successfully for Minecraft 26.4.1");
+//? } else if >=26.3 {
         LOGGER.info("ScytheMod 5.0 initialized successfully for Minecraft 26.3");
 //? } else if >=26.2 {
         LOGGER.info("ScytheMod 5.0 initialized successfully for Minecraft 26.2");

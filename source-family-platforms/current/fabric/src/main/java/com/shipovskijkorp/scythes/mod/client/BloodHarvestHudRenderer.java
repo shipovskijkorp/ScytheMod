@@ -7,7 +7,11 @@ import net.minecraft.network.chat.Component;
 
 public class BloodHarvestHudRenderer {
     public static void register() {
+//? if >=26.4.1 {
+        HudElementRegistry.addLast(ScytheMod.id("blood_harvest_hud"), context -> {
+//? } else {
         HudElementRegistry.addLast(ScytheMod.id("blood_harvest_hud"), (context, tickCounter) -> {
+//? }
             if (!BloodHarvestHudState.isActive() || !HeldScytheHudUtil.isHoldingBloodScythe()) return;
             Minecraft client = Minecraft.getInstance();
             if (client.player == null) return;

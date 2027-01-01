@@ -8,10 +8,10 @@ Twelve targets, one balance definition, six independent Gradle build families.
 | `legacy-forge` | 1.20.1 Forge | Java 17 | Java 21 |
 | `modern` | 1.21.1, 1.21.11 Fabric | Java 21 | Java 21 |
 | `modern-neoforge` | 1.21.1, 1.21.11 NeoForge | Java 21 | Java 21 |
-| `current` | 26.1.2, 26.2, 26.3 Fabric | Java 25 | Java 25 |
-| `current-neoforge` | 26.1.2, 26.2, 26.3 NeoForge | Java 25 | Java 25 |
+| `current` | 26.1.2, 26.2, 26.3, 26.4.1 Fabric | Java 25 | Java 25 |
+| `current-neoforge` | 26.1.2, 26.2, 26.3, 26.4.1 NeoForge | Java 25 | Java 25 |
 
-Forge 1.20.1 remains an isolated Gradle build because it must coexist with the legacy Fabric toolchain. Both modern NeoForge targets live together in `builds/modern-neoforge`, use Architectury Loom 1.13, and reuse the same `modern` gameplay sources as their Fabric siblings. NeoForge 26.1.2, 26.2 and 26.3 live together in `builds/current-neoforge`, use ModDevGradle with the official named APIs, and reuse the same `current` gameplay sources as their Fabric siblings.
+Forge 1.20.1 remains an isolated Gradle build because it must coexist with the legacy Fabric toolchain. Both modern NeoForge targets live together in `builds/modern-neoforge`, use Architectury Loom 1.13, and reuse the same `modern` gameplay sources as their Fabric siblings. NeoForge 26.1.2, 26.2, 26.3 and 26.4.1 live together in `builds/current-neoforge`, use ModDevGradle with the official named APIs, and reuse the same `current` gameplay sources as their Fabric siblings.
 
 ## IntelliJ IDEA
 

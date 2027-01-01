@@ -7,7 +7,11 @@ import net.minecraft.network.chat.Component;
 
 public class ToxicAuraHudRenderer {
     public static void register() {
+//? if >=26.4.1 {
+        HudElementRegistry.addLast(ScytheMod.id("toxic_aura_hud"), context -> {
+//? } else {
         HudElementRegistry.addLast(ScytheMod.id("toxic_aura_hud"), (context, tickCounter) -> {
+//? }
             if (!ToxicAuraHudState.isActive() || !HeldScytheHudUtil.isHoldingToxicScythe()) return;
             Minecraft client = Minecraft.getInstance();
             if (client.player == null) return;

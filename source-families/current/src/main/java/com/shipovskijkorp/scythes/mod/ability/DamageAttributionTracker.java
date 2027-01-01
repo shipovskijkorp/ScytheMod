@@ -6,7 +6,11 @@ import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+//? if >=26.4.1 {
+import org.jspecify.annotations.Nullable;
+//? } else {
 import org.jetbrains.annotations.Nullable;
+//? }
 
 public final class DamageAttributionTracker {
     private DamageAttributionTracker() {}

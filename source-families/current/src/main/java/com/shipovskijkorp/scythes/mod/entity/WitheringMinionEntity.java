@@ -32,7 +32,11 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+//? if >=26.4.1 {
+import org.jspecify.annotations.Nullable;
+//? } else {
 import org.jetbrains.annotations.Nullable;
+//? }
 
 public class WitheringMinionEntity extends WitherSkeleton {
 
