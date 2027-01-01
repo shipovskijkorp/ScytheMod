@@ -487,6 +487,14 @@ class ForgeRuntimeSafetyTests(unittest.TestCase):
                     self.assertIn('ScytheCombatUtil.isWithinRadius(player, p, ScytheBalance.BloodHarvest.RADIUS)', harvest)
                     self.assertIn('LivingEntity.class', harvest)
                     self.assertIn('BloodTargetPriority.preferPlayers(targets,', harvest)
+                    # Vanilla item cooldowns prevent Minecraft from calling the
+                    # item's right-click ability, even with separate skill timers.
+                    for java_file in list((base / 'ability').glob('*.java')) + list((base / 'item').glob('*.java')):
+                        ability_source = java_file.read_text(encoding='utf-8')
+                        self.assertNotIn('getItemCooldownManager()', ability_source, str(java_file))
+                        self.assertNotIn('getCooldowns()', ability_source, str(java_file))
+                    self.assertIn('ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0', harvest)
+                    self.assertIn('ScytheCooldowns.start(player, ScytheCooldowns.Skill.BLOOD_HARVEST,', harvest)
                     self.assertIn('!BloodScytheItem.isInvalidAbilityTarget(player, p)', harvest)
                     self.assertIn('for (LivingEntity target : targets)', harvest)
                     blood_item = (base / 'item/BloodScytheItem.java').read_text(encoding='utf-8')

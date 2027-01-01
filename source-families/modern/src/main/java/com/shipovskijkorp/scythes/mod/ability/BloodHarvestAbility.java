@@ -10,10 +10,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-//? if >=1.21.11 {
-//? } else {
-import net.minecraft.item.Item;
-//? }
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 //? if >=1.21.11 {
@@ -38,8 +34,6 @@ public class BloodHarvestAbility {
         ItemStack stack = player.getStackInHand(hand);
 //? if >=1.21.11 {
         ServerWorld world = (ServerWorld) player.getEntityWorld();
-//? } else {
-        Item item = stack.getItem();
 //? }
 
         if (ScytheBalance.BloodHarvest.DURABILITY_COST > 0) {
@@ -50,13 +44,7 @@ public class BloodHarvestAbility {
             }
         }
 
-//? if >=1.21.11 {
-        if (ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0
-                || player.getItemCooldownManager().isCoolingDown(stack)) {
-//? } else {
-        if (ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0
-                || player.getItemCooldownManager().isCoolingDown(item)) {
-//? }
+        if (ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0) {
             player.sendMessage(Text.translatable("message.scythes.blood_harvest.cooldown"), true);
             return;
         }
@@ -85,11 +73,6 @@ public class BloodHarvestAbility {
             stack.damage(ScytheBalance.BloodHarvest.DURABILITY_COST, player, hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         }
 
-//? if >=1.21.11 {
-        player.getItemCooldownManager().set(stack, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
-//? } else {
-        player.getItemCooldownManager().set(item, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
-//? }
         ScytheCooldowns.start(player, ScytheCooldowns.Skill.BLOOD_HARVEST, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
 
         for (LivingEntity target : targets) {

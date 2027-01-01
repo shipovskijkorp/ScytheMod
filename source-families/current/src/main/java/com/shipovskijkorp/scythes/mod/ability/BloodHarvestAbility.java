@@ -39,8 +39,7 @@ public class BloodHarvestAbility {
             }
         }
 
-        if (ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0
-                || player.getCooldowns().isOnCooldown(stack)) {
+        if (ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0) {
             player.sendOverlayMessage(Component.translatable("message.scythes.blood_harvest.cooldown"));
             return;
         }
@@ -65,7 +64,6 @@ public class BloodHarvestAbility {
             stack.hurtAndBreak(ScytheBalance.BloodHarvest.DURABILITY_COST, player, hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         }
 
-        player.getCooldowns().addCooldown(stack, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
         ScytheCooldowns.start(player, ScytheCooldowns.Skill.BLOOD_HARVEST, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
 
         for (LivingEntity target : targets) {

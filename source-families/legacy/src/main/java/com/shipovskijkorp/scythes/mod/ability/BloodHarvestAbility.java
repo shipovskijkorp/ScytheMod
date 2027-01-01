@@ -9,7 +9,6 @@ import java.util.List;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.text.Text;
@@ -28,7 +27,6 @@ public class BloodHarvestAbility {
         }
 
         ItemStack stack = player.getStackInHand(hand);
-        Item item = stack.getItem();
 
         if (ScytheBalance.BloodHarvest.DURABILITY_COST > 0) {
             int remaining = stack.getMaxDamage() - stack.getDamage();
@@ -38,8 +36,7 @@ public class BloodHarvestAbility {
             }
         }
 
-        if (ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0
-                || player.getItemCooldownManager().isCoolingDown(item)) {
+        if (ScytheCooldowns.remaining(player, ScytheCooldowns.Skill.BLOOD_HARVEST) > 0) {
             player.sendMessage(Text.translatable("message.scythes.blood_harvest.cooldown"), true);
             return;
         }
@@ -64,8 +61,6 @@ public class BloodHarvestAbility {
             stack.damage(ScytheBalance.BloodHarvest.DURABILITY_COST, player, p -> p.sendToolBreakStatus(hand));
         }
 
-        // кулдаун по Item
-        player.getItemCooldownManager().set(item, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
         ScytheCooldowns.start(player, ScytheCooldowns.Skill.BLOOD_HARVEST, ScytheBalance.BloodHarvest.COOLDOWN_TICKS);
 
         for (LivingEntity target : targets) {

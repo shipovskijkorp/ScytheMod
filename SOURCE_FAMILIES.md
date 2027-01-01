@@ -138,8 +138,9 @@ intentional bootstrap error, not a silently dropped HUD.
 `CooldownStore<K>` is pure Java, shared by all scythes and all versions. The small
 `ScytheCooldowns` adapter supplies player UUID and game time. Entries are separated
 by owner and skill, expired entries are removed, and disconnect/server-stop hooks
-clean them up. Existing Blood Harvest vanilla item cooldowns and the vampirism
-internal timer remain separate where their semantics differ.
+clean up cached state. Ability cooldowns are keyed by skill, including Blood Harvest
+and Blender; do not use vanilla item cooldowns for scythe abilities, since
+they block unrelated right-click actions. The vampirism internal timer remains separate.
 
 `ScytheTooltips` owns client presentation formerly copied into five item classes.
 The common sword base invokes a delegate installed by the client entrypoint.

@@ -141,6 +141,20 @@ public class ContractChecks {
             p.main = new ItemStack(scythes[i]); Probe.calls = 0; ScytheAbilityHandler.activate(p);
             check(Probe.calls == 1 && Probe.last.equals(skills[i]), "skill routing " + skills[i]);
         }
+        // Exercise every pair through the production persistent cooldown adapter.
+        for (var skill : ScytheCooldowns.Skill.values()) {
+            p.clock.now += 1000;
+            ScytheCooldowns.start(p, skill, 120);
+            for (var other : ScytheCooldowns.Skill.values()) {
+                check(ScytheCooldowns.remaining(p, other) == (skill == other ? 120 : 0),
+                      "independent cooldown: " + skill + " / " + other);
+            }
+        }
+        p.clock.now += 1000;
+        ScytheCooldowns.start(p, ScytheCooldowns.Skill.BLOOD_HARVEST, 60);
+        check(ScytheCooldowns.remaining(p, ScytheCooldowns.Skill.BLENDER) == 0, "Harvest does not block Blender");
+        ScytheCooldowns.start(p, ScytheCooldowns.Skill.BLENDER, 12);
+        check(ScytheCooldowns.remaining(p, ScytheCooldowns.Skill.BLOOD_HARVEST) == 60, "Blender does not overwrite Harvest");
         ScytheCooldowns.start(p, ScytheCooldowns.Skill.BLENDER, 12);
         p.clock.now += 7;
         check(ScytheCooldowns.remaining(p, ScytheCooldowns.Skill.BLENDER) == 5, "MC clock bridge");
