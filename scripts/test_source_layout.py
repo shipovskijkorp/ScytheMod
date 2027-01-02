@@ -324,6 +324,10 @@ class MaterializationTests(unittest.TestCase):
                 with self.subTest(target=target):
                     out = sl.materialize_target(target, Path(tmp) / target, self.props)
                     self.assertEqual(1, len(list(out.rglob('ScytheBalance.java'))))
+                    for java_file in out.rglob('*.java'):
+                        self.assertTrue(java_file.read_text(encoding="utf-8").strip(), str(java_file))
+                    render_state = list(out.rglob('ShadowRenderStateMixin.java'))
+                    self.assertEqual(0 if target.startswith(('1.20.1-', '1.21.1-')) else 1, len(render_state))
                     for path in out.rglob('*.json'):
                         json.loads(path.read_text(encoding="utf-8"))
                         self.assertNotIn('${balance:', path.read_text(encoding="utf-8"))

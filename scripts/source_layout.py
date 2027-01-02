@@ -461,6 +461,9 @@ def materialize_target(target: str, destination: Path | None = None,
             output.write_text(json.dumps(expand_json(data, balance, meta), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         elif source.suffix in _TEXT_SUFFIXES:
             text = processed_source(source, layout, props)
+            # A whole Java class may be gated by a version directive.
+            if source.suffix == ".java" and not text.strip():
+                continue
             if source.suffix in (".json", ".mcmeta") and ("${balance:" in text or "@mod." in text or "@meta." in text):
                 text = json.dumps(expand_json(json.loads(text), balance, meta), ensure_ascii=False, indent=2) + "\n"
             elif source.suffix == ".toml" and ("${balance:" in text or "@mod." in text or "@meta." in text):
