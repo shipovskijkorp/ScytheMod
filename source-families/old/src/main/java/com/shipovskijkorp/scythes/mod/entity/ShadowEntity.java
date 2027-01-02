@@ -6,6 +6,7 @@ import com.shipovskijkorp.scythes.mod.ability.ShadowRules;
 import com.shipovskijkorp.scythes.mod.util.ShadowDamage;
 import com.shipovskijkorp.scythes.mod.ScytheMod;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.mob.PathAwareEntity;
@@ -36,6 +37,7 @@ import net.minecraft.world.World;
 import org.jetbrains.annotations.Nullable;
 
 public class ShadowEntity extends PathAwareEntity {
+    private static final DustParticleEffect GUARDIAN_DUST = new DustParticleEffect(new org.joml.Vector3f(1f, 230f / 255f, 165f / 255f), .62f);
 
 
     @Nullable
@@ -152,30 +154,59 @@ public class ShadowEntity extends PathAwareEntity {
     // Visuals only: vanilla particles need no custom network payload or renderer.
     // Small batches and staggered ticks keep crowds of summoned minions inexpensive.
     private void showPresence(ServerWorld world) {
-        if (!visualStarted) {
-            visualStarted = true;
-            showBurst(world);
-        }
+        if (!visualStarted) showArrival(world);
         int phase = age + getId();
         if (phase % 5 == 0) {
             double angle = phase * .32;
             double x = getX() + Math.cos(angle) * .43;
             double z = getZ() + Math.sin(angle) * .43;
             double y = getY() + .95 + Math.sin(angle * .5) * .58;
-            world.spawnParticles(isLight() ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK,
-                    x, y, z, 2, .08, .10, .08, .015);
+            world.spawnParticles(isLight() ? GUARDIAN_DUST : ParticleTypes.SQUID_INK,
+                    x, y, z, isLight() ? 1 : 2, .08, .10, .08, .015);
         }
-        if (phase % 10 == 0) {
-            world.spawnParticles(isLight() ? ParticleTypes.WAX_ON : ParticleTypes.SMOKE,
+        if (!isLight() && phase % 10 == 0) {
+            world.spawnParticles(ParticleTypes.SMOKE,
                     getX(), getY() + .32, getZ(), 2, .22, .12, .22, .015);
         }
     }
 
+    private void showArrival(ServerWorld world) {
+        visualStarted = true;
+        showBurst(world);
+    }
+
     private void showBurst(ServerWorld world) {
-        world.spawnParticles(isLight() ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK,
-                getX(), getY() + .95, getZ(), 10, .30, .65, .30, .04);
-        world.spawnParticles(isLight() ? ParticleTypes.WAX_ON : ParticleTypes.LARGE_SMOKE,
-                getX(), getY() + .62, getZ(), 6, .28, .38, .28, .025);
+        if (isLight()) {
+            world.spawnParticles(GUARDIAN_DUST,
+                    getX(), getY() + .95, getZ(), 18, .32, .56, .32, .025);
+        } else {
+            world.spawnParticles(ParticleTypes.SQUID_INK,
+                    getX(), getY() + .95, getZ(), 10, .30, .65, .30, .04);
+            world.spawnParticles(ParticleTypes.LARGE_SMOKE,
+                    getX(), getY() + .62, getZ(), 6, .28, .38, .28, .025);
+        }
+    }
+
+    private void showTeleport(ServerWorld world, double fromX, double fromY, double fromZ) {
+        showArrival(world);
+        // A brief departure cloud and a fading dotted trace communicate the jump.
+        // Never emit more than twelve trail packets, even over long distances.
+        world.spawnParticles(isLight() ? GUARDIAN_DUST : ParticleTypes.SQUID_INK,
+                fromX, fromY + .95, fromZ, 8, .26, .48, .26, .025);
+        double dx = getX() - fromX, dy = getY() - fromY, dz = getZ() - fromZ;
+        double distance = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        int points = Math.min(12, Math.max(2, (int) Math.ceil(distance * 2)));
+        for (int i = 1; i <= points; i++) {
+            double t = i / (double) (points + 1);
+            // On very long jumps, keep the visible trail near both endpoints
+            // rather than drawing a gigantic line across the world.
+            if (distance > 32) {
+                t = t < .5 ? t * 32 / distance : 1 - (1 - t) * 32 / distance;
+            }
+            world.spawnParticles(isLight() ? GUARDIAN_DUST : ParticleTypes.SQUID_INK,
+                    fromX + dx * t, fromY + dy * t + .95, fromZ + dz * t,
+                    1, .05, .06, .05, .01);
+        }
     }
 
     private void fadeVisuals(ServerWorld world) {
@@ -185,7 +216,7 @@ public class ShadowEntity extends PathAwareEntity {
     }
 
     private void showStrike(ServerWorld world, Entity victim) {
-        world.spawnParticles(isLight() ? ParticleTypes.WAX_ON : ParticleTypes.SQUID_INK,
+        world.spawnParticles(isLight() ? GUARDIAN_DUST : ParticleTypes.SQUID_INK,
                 victim.getX(), victim.getY() + .75, victim.getZ(), 5, .22, .24, .22, .035);
     }
 
@@ -379,10 +410,13 @@ public class ShadowEntity extends PathAwareEntity {
             return false;
         }
 
+        double fromX = getX(), fromY = getY(), fromZ = getZ();
         this.refreshPositionAndAngles(targetX, targetY, targetZ, getYaw(), getPitch());
         this.getNavigation().stop();
         this.ownerDefenseTarget = null;
         this.setTarget(null);
+        // Play the same arrival cloud only after a safe teleport has succeeded.
+        if (getEntityWorld() instanceof ServerWorld world) showTeleport(world, fromX, fromY, fromZ);
         return true;
     }
 

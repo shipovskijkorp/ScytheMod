@@ -1081,6 +1081,37 @@ class LightBeamVisualTests(unittest.TestCase):
                 self.assertIn('discard()', visual)
 
 
+class GuardianVisualTests(unittest.TestCase):
+    def test_guardian_light_and_teleport_are_wired_for_every_target(self):
+        props = sl.load_properties()
+        base = 'src/main/java/com/shipovskijkorp/scythes/mod/'
+        for target in sl.target_ids(props):
+            layout = sl.target_layout(target, props)
+            with self.subTest(target=target):
+                read = lambda suffix: layout.resolve(base + suffix).read_text(encoding='utf-8')
+                entity = read('entity/ShadowEntity.java')
+                client = read('mixin/GuardianClientLightMixin.java')
+                engine = read('mixin/GuardianBlockLightMixin.java')
+                mixins = json.loads(layout.resolve('src/main/resources/scythes.mixins.json').read_text(encoding='utf-8'))
+                for name in ('GuardianBlockLightMixin', 'GuardianClientLightMixin'):
+                    self.assertIn(name, mixins['client'])
+                    self.assertNotIn(name, mixins['mixins'])
+                self.assertIn('GUARDIAN_DUST', entity)
+                self.assertNotIn('ParticleTypes.END_ROD', entity)
+                self.assertNotIn('ParticleTypes.WAX_ON', entity)
+                self.assertIn('showTeleport(world, fromX, fromY, fromZ)', entity)
+                self.assertIn('Math.min(12,', entity)
+                self.assertIn('guardian.isLight()', client)
+                self.assertIn('guardian.isAlive()', client)
+                self.assertIn('!guardian.isRemoved()', client)
+                self.assertIn('scythes$updateGuardianLights(positions', client)
+                self.assertIn('changed.removeAll(positions)', engine)
+                self.assertIn('checkBlock(', engine)
+                self.assertIn('Math.max(cir.getReturnValue(), LIGHT_LEVEL)', engine)
+                self.assertNotIn('setBlock', engine + client)
+                self.assertIn('GuardianLightSources.LIGHT_LEVEL', read('client/ShadowRenderer.java'))
+
+
 class ShadowLightTooltipTests(unittest.TestCase):
     def test_both_languages_explain_all_abilities_and_show_bound_active_key(self):
         props = sl.load_properties()

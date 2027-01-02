@@ -28,5 +28,5 @@ public final class ShadowRenderer extends BipedEntityRenderer<ShadowEntity,Biped
 //? }
     }
 //? }
-    @Override protected int getBlockLight(ShadowEntity entity,BlockPos pos){return light?Math.max(7,super.getBlockLight(entity,pos)):super.getBlockLight(entity,pos);}
+    @Override protected int getBlockLight(ShadowEntity entity,BlockPos pos){return light?Math.max(GuardianLightSources.LIGHT_LEVEL,super.getBlockLight(entity,pos)):super.getBlockLight(entity,pos);}
 }

@@ -24,7 +24,9 @@
     "FreezingLivingEntityRendererMixin",
     "AdvancementWidgetMixin",
     "ShadowStepMovementMixin",
-    "ShadowLivingRendererMixin"
+    "ShadowLivingRendererMixin",
+    "GuardianBlockLightMixin",
+    "GuardianClientLightMixin"
   ],
   "injectors": {
     "defaultRequire": 1
