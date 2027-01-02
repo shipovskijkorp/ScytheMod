@@ -25,7 +25,22 @@ public final class ScytheTooltips {
         if (stack.getItem() instanceof GoldenScytheItem) golden(stack, context, displayComponent, textConsumer, type);
         if (stack.getItem() instanceof FrozenScytheItem) frozen(stack, context, displayComponent, textConsumer, type);
         if (stack.getItem() instanceof FarmerScytheItem) farmer(stack, context, displayComponent, textConsumer, type);
+        if (stack.getItem() instanceof ShadowScytheItem || stack.getItem() instanceof LightScytheItem) twilight(stack.getItem() instanceof LightScytheItem,textConsumer);
         if (stack.getItem() instanceof FireScytheItem) fire(stack, context, displayComponent, textConsumer, type);
+    }
+
+    private static void twilight(boolean light,Consumer<Text> textConsumer) {
+        List<Text> tooltip=new ArrayList<>();
+        String prefix="tooltip.scythes."+(light?"light":"shadow");
+        TooltipUtil.addWrapped(tooltip,prefix+".desc",Formatting.GRAY,Formatting.ITALIC);
+        if(!TooltipUtil.isShiftDown()){TooltipUtil.addHoldShiftHint(tooltip);TooltipUtil.flush(tooltip,textConsumer);return;}
+        for(String key:List.of("soul","mark","click","hold","active")){
+            tooltip.add(Text.empty());
+            tooltip.add(Text.translatable(prefix+"."+key+".name").formatted(light?Formatting.GOLD:Formatting.DARK_PURPLE));
+            TooltipUtil.addWrapped(tooltip,prefix+"."+key+".desc",Formatting.GRAY);
+        }
+        TooltipUtil.addWrapped(tooltip,prefix+".summon.desc",Formatting.GRAY);
+        TooltipUtil.flush(tooltip,textConsumer);
     }
 
     private static void blood(ItemStack stack, Item.TooltipContext context, TooltipDisplayComponent displayComponent, Consumer<Text> textConsumer, TooltipType type) {

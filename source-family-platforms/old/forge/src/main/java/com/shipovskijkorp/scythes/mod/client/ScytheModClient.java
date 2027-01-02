@@ -60,5 +60,7 @@ public final class ScytheModClient {
         event.registerEntityRenderer(ScytheMod.TOXIC_ORB, FlyingItemEntityRenderer::new);
         event.registerEntityRenderer(ScytheMod.FIREBALL, FlyingItemEntityRenderer::new);
         event.registerEntityRenderer(ScytheMod.WITHERING_MINION, WitherSkeletonEntityRenderer::new);
+        event.registerEntityRenderer(ScytheMod.SHADOW, ShadowRenderer::new);
+        event.registerEntityRenderer(ScytheMod.LIGHT_GUARDIAN, ctx -> new ShadowRenderer(ctx,true));
     }
 }

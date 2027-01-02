@@ -9,6 +9,7 @@ import com.shipovskijkorp.scythes.mod.entity.FireballEntity;
 import com.shipovskijkorp.scythes.mod.entity.IceSpikeEntity;
 import com.shipovskijkorp.scythes.mod.entity.ToxicOrbEntity;
 import com.shipovskijkorp.scythes.mod.entity.WitheringMinionEntity;
+import com.shipovskijkorp.scythes.mod.entity.ShadowEntity;
 import com.shipovskijkorp.scythes.mod.item.BloodScytheItem;
 import com.shipovskijkorp.scythes.mod.item.FarmerScytheItem;
 import com.shipovskijkorp.scythes.mod.item.FireScytheItem;
@@ -18,6 +19,8 @@ import com.shipovskijkorp.scythes.mod.item.GoldenScytheItem;
 import com.shipovskijkorp.scythes.mod.item.GuideBookItem;
 import com.shipovskijkorp.scythes.mod.item.ScytheMaterial;
 import com.shipovskijkorp.scythes.mod.item.ScytheSwordItem;
+import com.shipovskijkorp.scythes.mod.item.LightScytheItem;
+import com.shipovskijkorp.scythes.mod.item.ShadowScytheItem;
 import com.shipovskijkorp.scythes.mod.item.ToxicScytheItem;
 import com.shipovskijkorp.scythes.mod.item.WitheringScytheItem;
 import com.shipovskijkorp.scythes.mod.network.ModPackets;
@@ -75,6 +78,7 @@ public class ScytheMod {
     public static EntityType<FireballEntity> FIREBALL;
     public static EntityType<IceSpikeEntity> ICE_SPIKE;
     public static EntityType<WitheringMinionEntity> WITHERING_MINION;
+    public static EntityType<ShadowEntity> SHADOW, LIGHT_GUARDIAN;
 
     public static Item BLOODY_ESSENCE;
     public static Item TOXIC_ESSENCE;
@@ -135,9 +139,9 @@ public class ScytheMod {
         event.register(RegistryKeys.ITEM, id("fire_scythe"),
                 () -> FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configure(new Item.Settings())));
         event.register(RegistryKeys.ITEM, id("light_scythe"),
-                () -> LIGHT_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings())));
+                () -> LIGHT_SCYTHE = new LightScytheItem(ScytheMaterial.configure(new Item.Settings())));
         event.register(RegistryKeys.ITEM, id("shadow_scythe"),
-                () -> SHADOW_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings())));
+                () -> SHADOW_SCYTHE = new ShadowScytheItem(ScytheMaterial.configure(new Item.Settings())));
         event.register(RegistryKeys.ITEM, id("guide_book"),
                 () -> GUIDE_BOOK = new GuideBookItem(new Item.Settings().maxCount(1)));
 
@@ -187,6 +191,10 @@ public class ScytheMod {
                 .trackingTickInterval(ScytheBalance.Minion.UPDATE_INTERVAL)
                 .build(id("withering_minion").toString()));
 
+        event.register(RegistryKeys.ENTITY_TYPE,id("shadow"),()->SHADOW=EntityType.Builder.<ShadowEntity>create(ShadowEntity::new,SpawnGroup.CREATURE)
+                .dimensions(.6f,1.8f).maxTrackingRange(10).trackingTickInterval(2).disableSaving().build(id("shadow").toString()));
+        event.register(RegistryKeys.ENTITY_TYPE,id("light_guardian"),()->LIGHT_GUARDIAN=EntityType.Builder.<ShadowEntity>create(ShadowEntity::new,SpawnGroup.CREATURE)
+                .dimensions(.6f,1.8f).maxTrackingRange(10).trackingTickInterval(2).disableSaving().build(id("light_guardian").toString()));
         event.register(RegistryKeys.RECIPE_SERIALIZER, id("craft_toxic_essence"),
                 () -> TOXIC_ESSENCE_RECIPE_SERIALIZER = new SpecialRecipeSerializer<>(ToxicEssenceRecipe::new));
         event.register(RegistryKeys.RECIPE_SERIALIZER, id("craft_fire_essence"),
@@ -216,6 +224,8 @@ public class ScytheMod {
 
     private void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(WITHERING_MINION, WitheringMinionEntity.createAttributes().build());
+        event.put(SHADOW, ShadowEntity.createAttributes().build());
+        event.put(LIGHT_GUARDIAN, ShadowEntity.createAttributes().build());
     }
 
     private static ItemGroup createItemGroup() {

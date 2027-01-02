@@ -35,6 +35,10 @@ public final class ScytheCombatUtil {
     };
 
     public static boolean isProtectedWitheringMinion(LivingEntity source, LivingEntity target) {
+        if (target instanceof com.shipovskijkorp.scythes.mod.entity.ShadowEntity shadow && source != null) {
+            ServerPlayer minionOwner = shadow.getOwnerPlayer();
+            return minionOwner != null && (source == minionOwner || source.isAlliedTo(minionOwner));
+        }
         if (!(target instanceof WitheringMinionEntity minion) || source == null) return false;
         if (source instanceof ServerPlayer player && minion.isOwner(player)) return true;
         ServerPlayer minionOwner = minion.getOwnerPlayer();

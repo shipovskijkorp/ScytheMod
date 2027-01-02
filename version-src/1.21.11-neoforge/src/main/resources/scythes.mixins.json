@@ -8,13 +8,20 @@
     "PiglinBrainMixin",
     "FreezingEntityLookMixin",
     "FreezingLivingEntityMixin",
-    "PowderSnowBlockMixin"
+    "PowderSnowBlockMixin",
+    "ShadowLivingMixin",
+    "ShadowDimensionsMixin",
+    "ShadowPlayerDeathMixin",
+    "ShadowLevelLightMixin",
+    "ShadowPlayerStateMixin"
   ],
   "client": [
     "ItemGroupMixin",
     "FireScytheGlowMixin",
     "FreezingLivingEntityRenderStateMixin",
-    "AdvancementWidgetMixin"
+    "AdvancementWidgetMixin",
+    "ShadowLivingRendererMixin",
+    "ShadowRenderStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1

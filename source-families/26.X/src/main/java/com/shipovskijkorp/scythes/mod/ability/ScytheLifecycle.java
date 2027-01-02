@@ -9,6 +9,8 @@ public final class ScytheLifecycle {
 
     public static void tickServer(MinecraftServer server) {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            ShadowAbilities.tick(player);
+            LightAbilities.tick(player);
             BloodHarvestTracker.tick(player);
             ToxicAuraTracker.tick(player);
             WitheringAuraTracker.tick(player);
@@ -28,6 +30,8 @@ public final class ScytheLifecycle {
     }
 
     public static void disconnect(ServerPlayer player) {
+        ShadowAbilities.clear(player);
+        LightAbilities.clear(player);
         BloodHarvestTracker.disconnect(player);
         WitheringMinionManager.suspendMinions(player);
         BloodScytheVampirism.clear(player);

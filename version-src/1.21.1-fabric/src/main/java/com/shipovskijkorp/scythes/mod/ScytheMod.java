@@ -10,6 +10,7 @@ import com.shipovskijkorp.scythes.mod.entity.FireballEntity;
 import com.shipovskijkorp.scythes.mod.entity.IceSpikeEntity;
 import com.shipovskijkorp.scythes.mod.entity.ToxicOrbEntity;
 import com.shipovskijkorp.scythes.mod.entity.WitheringMinionEntity;
+import com.shipovskijkorp.scythes.mod.entity.ShadowEntity;
 import com.shipovskijkorp.scythes.mod.item.BloodScytheItem;
 import com.shipovskijkorp.scythes.mod.item.FarmerScytheItem;
 import com.shipovskijkorp.scythes.mod.item.FireScytheItem;
@@ -19,6 +20,8 @@ import com.shipovskijkorp.scythes.mod.item.GoldenScytheItem;
 import com.shipovskijkorp.scythes.mod.item.GuideBookItem;
 import com.shipovskijkorp.scythes.mod.item.ScytheMaterial;
 import com.shipovskijkorp.scythes.mod.item.ScytheSwordItem;
+import com.shipovskijkorp.scythes.mod.item.LightScytheItem;
+import com.shipovskijkorp.scythes.mod.item.ShadowScytheItem;
 import com.shipovskijkorp.scythes.mod.item.ToxicScytheItem;
 import com.shipovskijkorp.scythes.mod.item.WitheringScytheItem;
 import com.shipovskijkorp.scythes.mod.network.ModPackets;
@@ -65,8 +68,8 @@ public class ScytheMod implements ModInitializer {
 	public static final Item FROZEN_SCYTHE = new FrozenScytheItem(ScytheMaterial.configure(new Item.Settings()));
 	public static final Item FARMER_SCYTHE = new FarmerScytheItem(ScytheMaterial.configureBase(new Item.Settings()));
 public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configure(new Item.Settings()));
-	public static final Item LIGHT_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings()));
-	public static final Item SHADOW_SCYTHE = new ScytheSwordItem(ScytheMaterial.configure(new Item.Settings()));
+	public static final Item LIGHT_SCYTHE = new LightScytheItem(ScytheMaterial.configure(new Item.Settings()));
+	public static final Item SHADOW_SCYTHE = new ShadowScytheItem(ScytheMaterial.configure(new Item.Settings()));
 	public static final Item GUIDE_BOOK = new GuideBookItem(new Item.Settings().maxCount(1));
 
 	public static final EntityType<ToxicOrbEntity> TOXIC_ORB = FabricEntityTypeBuilder
@@ -97,6 +100,12 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 			.trackRangeBlocks(ScytheBalance.Minion.TRACKING_RANGE)
 			.trackedUpdateRate(ScytheBalance.Minion.UPDATE_INTERVAL)
 			.build();
+    public static final EntityType<ShadowEntity> LIGHT_GUARDIAN = EntityType.Builder.<ShadowEntity>create(ShadowEntity::new,SpawnGroup.CREATURE)
+            .dimensions(.6f,1.8f).maxTrackingRange(10).trackingTickInterval(2).disableSaving().build(id("light_guardian").toString());
+
+    public static final EntityType<ShadowEntity> SHADOW = EntityType.Builder.<ShadowEntity>create(ShadowEntity::new,SpawnGroup.CREATURE)
+            .dimensions(.6f,1.8f).maxTrackingRange(10).trackingTickInterval(2).disableSaving().build(id("shadow").toString());
+
 
 	public static final Item BLOODY_ESSENCE = new Item(new Item.Settings());
 	public static final Item TOXIC_ESSENCE = new Item(new Item.Settings());
@@ -158,6 +167,10 @@ public static final Item FIRE_SCYTHE = new FireScytheItem(ScytheMaterial.configu
 		Registry.register(Registries.ENTITY_TYPE, id("ice_spike"), ICE_SPIKE);
 		Registry.register(Registries.ENTITY_TYPE, id("withering_minion"), WITHERING_MINION);
 		FabricDefaultAttributeRegistry.register(WITHERING_MINION, WitheringMinionEntity.createAttributes());
+        Registry.register(Registries.ENTITY_TYPE, id("light_guardian"), LIGHT_GUARDIAN);
+        FabricDefaultAttributeRegistry.register(LIGHT_GUARDIAN, ShadowEntity.createAttributes());
+        Registry.register(Registries.ENTITY_TYPE, id("shadow"), SHADOW);
+        FabricDefaultAttributeRegistry.register(SHADOW, ShadowEntity.createAttributes());
 		Registry.register(Registries.RECIPE_SERIALIZER, id("craft_toxic_essence"), TOXIC_ESSENCE_RECIPE_SERIALIZER);
 		Registry.register(Registries.RECIPE_SERIALIZER, id("craft_fire_essence"), FIRE_ESSENCE_RECIPE_SERIALIZER);
 

@@ -23,7 +23,22 @@ public final class ScytheTooltips {
         if (stack.getItem() instanceof GoldenScytheItem) golden(stack, context, tooltip, type);
         if (stack.getItem() instanceof FrozenScytheItem) frozen(stack, context, tooltip, type);
         if (stack.getItem() instanceof FarmerScytheItem) farmer(stack, context, tooltip, type);
+        if (stack.getItem() instanceof ShadowScytheItem || stack.getItem() instanceof LightScytheItem) twilight(stack.getItem() instanceof LightScytheItem,tooltip);
         if (stack.getItem() instanceof FireScytheItem) fire(stack, context, tooltip, type);
+    }
+
+    private static void twilight(boolean light,List<Text> tooltip) {
+
+        String prefix="tooltip.scythes."+(light?"light":"shadow");
+        TooltipUtil.addWrapped(tooltip,prefix+".desc",Formatting.GRAY,Formatting.ITALIC);
+        if(!Screen.hasShiftDown()){TooltipUtil.addHoldShiftHint(tooltip);return;}
+        for(String key:List.of("soul","mark","click","hold","active")){
+            tooltip.add(Text.empty());
+            tooltip.add(Text.translatable(prefix+"."+key+".name").formatted(light?Formatting.GOLD:Formatting.DARK_PURPLE));
+            TooltipUtil.addWrapped(tooltip,prefix+"."+key+".desc",Formatting.GRAY);
+        }
+        TooltipUtil.addWrapped(tooltip,prefix+".summon.desc",Formatting.GRAY);
+
     }
 
     private static void blood(ItemStack stack, Item.TooltipContext context, List<Text> tooltip, TooltipType type) {

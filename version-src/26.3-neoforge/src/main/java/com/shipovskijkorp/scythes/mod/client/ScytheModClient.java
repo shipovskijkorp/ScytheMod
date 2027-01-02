@@ -13,6 +13,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.WitherSkeletonRenderer;
+import com.shipovskijkorp.scythes.mod.entity.ShadowEntity;
 import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
@@ -53,6 +54,8 @@ public final class ScytheModClient {
         renderers.register("fireball", () -> (EntityRendererProvider<FireballEntity>) ThrownItemRenderer::new);
         renderers.register("ice_spike", () -> (EntityRendererProvider<IceSpikeEntity>) IceSpikeEntityRenderer::new);
         renderers.register("withering_minion", () -> (EntityRendererProvider<WitherSkeleton>) WitherSkeletonRenderer::new);
+        renderers.register("shadow", () -> (EntityRendererProvider<ShadowEntity>) ShadowRenderer::new);
+        renderers.register("light_guardian", () -> (EntityRendererProvider<ShadowEntity>) ctx -> new ShadowRenderer(ctx,true));
         renderers.register(modBus);
 //? } else {
         modBus.addListener(this::registerEntityRenderers);
@@ -82,6 +85,8 @@ public final class ScytheModClient {
         event.registerEntityRenderer(ScytheMod.FIREBALL, ThrownItemRenderer::new);
         event.registerEntityRenderer(ScytheMod.ICE_SPIKE, IceSpikeEntityRenderer::new);
         event.registerEntityRenderer(ScytheMod.WITHERING_MINION, WitherSkeletonRenderer::new);
+        event.registerEntityRenderer(ScytheMod.SHADOW,ShadowRenderer::new);
+        event.registerEntityRenderer(ScytheMod.LIGHT_GUARDIAN,ctx ->new ShadowRenderer(ctx,true));
     }
 
     private void registerGuiLayers(RegisterGuiLayersEvent event) {

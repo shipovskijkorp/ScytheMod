@@ -87,6 +87,8 @@ public final class ScytheModClient {
         event.registerEntityRenderer(ScytheMod.FIREBALL, FlyingItemEntityRenderer::new);
         event.registerEntityRenderer(ScytheMod.ICE_SPIKE, IceSpikeEntityRenderer::new);
         event.registerEntityRenderer(ScytheMod.WITHERING_MINION, WitherSkeletonEntityRenderer::new);
+        event.registerEntityRenderer(ScytheMod.SHADOW, ShadowRenderer::new);
+        event.registerEntityRenderer(ScytheMod.LIGHT_GUARDIAN, ctx -> new ShadowRenderer(ctx,true));
     }
 
     private void registerGuiLayers(RegisterGuiLayersEvent event) {

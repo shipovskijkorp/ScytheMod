@@ -6,7 +6,7 @@ import net.minecraft.server.world.ServerWorld;
 
 /** Persistent per-player ability cooldowns. */
 public final class ScytheCooldowns {
-    public enum Skill { BLOOD_HARVEST, BLENDER, TOXIC_ORB, TOXIC_AURA, WITHERING_AURA, MIDAS, RAIN, ICE_SPIKE, STORM, FARMER_HARVEST, FARMER_GROWTH, FIREBALL, FIRE_BURST }
+    public enum Skill { BLOOD_HARVEST, BLENDER, TOXIC_ORB, TOXIC_AURA, WITHERING_AURA, MIDAS, RAIN, ICE_SPIKE, STORM, FARMER_HARVEST, FARMER_GROWTH, FIREBALL, FIRE_BURST, SHADOW_STEP, SHADOW_STRIKE, SHADOW_AURA, LIGHT_BEAM, LIGHT_FLASH, LIGHT_DAWN, LIGHT_RESCUE }
     private ScytheCooldowns() {}
 
     public static int remaining(ServerPlayerEntity player, Skill skill) {

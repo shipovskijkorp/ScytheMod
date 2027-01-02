@@ -39,6 +39,8 @@ public class ScytheModClient implements ClientModInitializer {
         EntityRendererRegistry.register(ScytheMod.TOXIC_ORB, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(ScytheMod.FIREBALL, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(ScytheMod.WITHERING_MINION, WitherSkeletonEntityRenderer::new);
+        EntityRendererRegistry.register(ScytheMod.SHADOW, ShadowRenderer::new);
+        EntityRendererRegistry.register(ScytheMod.LIGHT_GUARDIAN, ctx -> new ShadowRenderer(ctx,true));
 
         // HUD
         BloodHarvestHudRenderer.register();

@@ -135,12 +135,22 @@ public class ContractChecks {
         check(Probe.calls == 0, "dead player cannot activate");
         p.alive = true; p.off = new ItemStack(new Item()); Probe.calls = 0; ScytheAbilityHandler.activate(p);
         check(Probe.calls == 0, "non-scythe ignored");
-        Item[] scythes = {new WitheringScytheItem(), new GoldenScytheItem(), new FrozenScytheItem(), new FarmerScytheItem(), new FireScytheItem()};
-        String[] skills = {"WitheringAura", "GoldenRain", "FrozenStorm", "FarmerGrowth", "FireBurst"};
+        Item[] scythes = {new WitheringScytheItem(), new GoldenScytheItem(), new FrozenScytheItem(), new FarmerScytheItem(), new FireScytheItem(), new ShadowScytheItem(), new LightScytheItem()};
+        String[] skills = {"WitheringAura", "GoldenRain", "FrozenStorm", "FarmerGrowth", "FireBurst", "Shadow", "Light"};
         for (int i = 0; i < scythes.length; i++) {
             p.main = new ItemStack(scythes[i]); Probe.calls = 0; ScytheAbilityHandler.activate(p);
             check(Probe.calls == 1 && Probe.last.equals(skills[i]), "skill routing " + skills[i]);
         }
+        for (int light=0;light<=15;light++) {
+            check(Math.abs(ShadowRules.speedBonus(light)-Math.max(0,9-light)*.06)<1e-8,"shadow movement at "+light);
+            check(ShadowRules.effectiveBrightness(light,true)==Math.max(0,light-2),"light reduction");
+        }
+        check(ShadowRules.stepCooldown(100)==200 && ShadowRules.stepCooldown(20)==40,"step cooldown");
+        check(ShadowRules.deathLoss(1)==0 && ShadowRules.deathLoss(101)==50,"retain durability");
+        check(ShadowRules.elementalMultiplier(false,false,true,false)==2f,"darkness vs nonundead mobs");
+        check(ShadowRules.elementalMultiplier(true,true,true,false)==2f,"light vs undead");
+        check(ShadowRules.elementalMultiplier(false,false,true,true)==.3f,"shadow darkness resistance");
+        check(ShadowRules.elementalMultiplier(true,true,true,true)==3f,"shadow light vulnerability");
         // Exercise every pair through the production persistent cooldown adapter.
         for (var skill : ScytheCooldowns.Skill.values()) {
             p.clock.now += 1000;
@@ -276,20 +286,23 @@ def main():
  public net.minecraft.server.MinecraftServer getServer(){return clock.getServer();}
 }'''.replace('PLAYER_SHORT', short_player).replace('STACK', stack).replace('ITEM', item)
             write_class(fixture, player, player_body)
-            for kind in ('Blood', 'Toxic', 'Withering', 'Golden', 'Frozen', 'Farmer', 'Fire'):
+            for kind in ('Blood', 'Toxic', 'Withering', 'Golden', 'Frozen', 'Farmer', 'Fire', 'Shadow', 'Light'):
                 write_class(fixture, PACKAGE + '.item.' + kind + 'ScytheItem',
                             f'public class {kind}ScytheItem extends {item} {{}}')
             write_class(fixture, PACKAGE + '.ability.Probe', 'public class Probe {public static int calls; public static String last;}')
             for kind in ('BloodHarvest', 'ToxicAura', 'WitheringAura', 'GoldenRain', 'FrozenStorm', 'FarmerGrowth', 'FireBurst'):
                 write_class(fixture, PACKAGE + '.ability.' + kind + 'Ability',
                             f'public class {kind}Ability {{public static void tryActivate({player} p) {{Probe.calls++; Probe.last="{kind}";}}}}')
+            for kind in ('Shadow', 'Light'):
+                write_class(fixture, PACKAGE + '.ability.' + kind + 'Abilities',
+                            f'public class {kind}Abilities {{public static void activate({player} p) {{Probe.calls++; Probe.last="{kind}";}}}}')
             text = HARNESS.replace('PLAYER_SHORT', short_player).replace('ITEMSTACK', stack).replace('import PLAYER;', 'import ' + player + ';').replace('ITEM;', item + ';')
             write_class(fixture, 'ContractChecks', text)
             source = output / JAVA_ROOT
             real = [source / path for path in ('balance/ScytheBalance.java', 'ability/CooldownStore.java',
                     'ability/ScythePersistentStore.java', 'ability/ScytheRuntimeState.java', 'ability/BloodTargetPriority.java',
                     'platform/HudTransport.java', 'platform/HudSync.java',
-                    'ability/ScytheCooldowns.java', 'ability/ScytheAbilityHandler.java')]
+                    'ability/ScytheCooldowns.java', 'ability/ScytheAbilityHandler.java', 'ability/ShadowRules.java')]
             classes = temp / 'classes' / target
             classes.mkdir(parents=True)
             run(['javac', '--release', '17', '-d', str(classes), *map(str, real), *map(str, fixture.rglob('*.java'))])

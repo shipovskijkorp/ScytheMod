@@ -40,6 +40,12 @@ public final class ScytheAbilityHandler {
             FarmerGrowthAbility.tryActivate(player);
             return true;
         }
+        if (stack.getItem() instanceof ShadowScytheItem) {
+            ShadowAbilities.activate(player); return true;
+        }
+        if (stack.getItem() instanceof LightScytheItem) {
+            LightAbilities.activate(player); return true;
+        }
         if (stack.getItem() instanceof FireScytheItem) {
             FireBurstAbility.tryActivate(player);
             return true;

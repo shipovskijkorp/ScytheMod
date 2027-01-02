@@ -58,11 +58,15 @@ public class ScytheModClient implements ClientModInitializer {
         registerRenderer(ScytheMod.FIREBALL, ThrownItemRenderer::new);
         registerRenderer(ScytheMod.ICE_SPIKE, IceSpikeEntityRenderer::new);
         registerRenderer(ScytheMod.WITHERING_MINION, WitherSkeletonRenderer::new);
+        registerRenderer(ScytheMod.SHADOW, ShadowRenderer::new);
+        registerRenderer(ScytheMod.LIGHT_GUARDIAN, ctx -> new ShadowRenderer(ctx,true));
 //? } else {
         EntityRendererRegistry.register(ScytheMod.TOXIC_ORB, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ScytheMod.FIREBALL, ThrownItemRenderer::new);
         EntityRendererRegistry.register(ScytheMod.ICE_SPIKE, IceSpikeEntityRenderer::new);
         EntityRendererRegistry.register(ScytheMod.WITHERING_MINION, WitherSkeletonRenderer::new);
+        EntityRendererRegistry.register(ScytheMod.SHADOW, ShadowRenderer::new);
+        EntityRendererRegistry.register(ScytheMod.LIGHT_GUARDIAN, ctx -> new ShadowRenderer(ctx,true));
 //? }
 
         BloodHarvestHudRenderer.register();

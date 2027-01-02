@@ -10,6 +10,7 @@ import com.shipovskijkorp.scythes.mod.entity.FireballEntity;
 import com.shipovskijkorp.scythes.mod.entity.IceSpikeEntity;
 import com.shipovskijkorp.scythes.mod.entity.ToxicOrbEntity;
 import com.shipovskijkorp.scythes.mod.entity.WitheringMinionEntity;
+import com.shipovskijkorp.scythes.mod.entity.ShadowEntity;
 import com.shipovskijkorp.scythes.mod.item.BloodScytheItem;
 import com.shipovskijkorp.scythes.mod.item.FarmerScytheItem;
 import com.shipovskijkorp.scythes.mod.item.FireScytheItem;
@@ -19,6 +20,8 @@ import com.shipovskijkorp.scythes.mod.item.GoldenScytheItem;
 import com.shipovskijkorp.scythes.mod.item.GuideBookItem;
 import com.shipovskijkorp.scythes.mod.item.ScytheMaterial;
 import com.shipovskijkorp.scythes.mod.item.ScytheSwordItem;
+import com.shipovskijkorp.scythes.mod.item.LightScytheItem;
+import com.shipovskijkorp.scythes.mod.item.ShadowScytheItem;
 import com.shipovskijkorp.scythes.mod.item.ToxicScytheItem;
 import com.shipovskijkorp.scythes.mod.item.WitheringScytheItem;
 import com.shipovskijkorp.scythes.mod.network.ModPackets;
@@ -68,8 +71,8 @@ public class ScytheMod implements ModInitializer {
     public static final Item FARMER_SCYTHE = registerItem("farmer_scythe", FarmerScytheItem::new,
             ScytheMaterial.configureBase(itemSettings("farmer_scythe")));
     public static final Item FIRE_SCYTHE = registerItem("fire_scythe", FireScytheItem::new, scytheSettings("fire_scythe"));
-    public static final Item LIGHT_SCYTHE = registerItem("light_scythe", ScytheSwordItem::new, scytheSettings("light_scythe"));
-    public static final Item SHADOW_SCYTHE = registerItem("shadow_scythe", ScytheSwordItem::new, scytheSettings("shadow_scythe"));
+    public static final Item LIGHT_SCYTHE = registerItem("light_scythe", LightScytheItem::new, scytheSettings("light_scythe"));
+    public static final Item SHADOW_SCYTHE = registerItem("shadow_scythe", ShadowScytheItem::new, scytheSettings("shadow_scythe"));
     public static final Item GUIDE_BOOK = registerItem("guide_book", GuideBookItem::new, itemSettings("guide_book").maxCount(1));
 
     private static final RegistryKey<EntityType<?>> TOXIC_ORB_KEY = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id("toxic_orb"));
@@ -105,6 +108,12 @@ public class ScytheMod implements ModInitializer {
             .trackRangeBlocks(ScytheBalance.Minion.TRACKING_RANGE)
             .trackedUpdateRate(ScytheBalance.Minion.UPDATE_INTERVAL)
             .build(WITHERING_MINION_KEY);
+    public static final EntityType<ShadowEntity> LIGHT_GUARDIAN = EntityType.Builder.<ShadowEntity>create(ShadowEntity::new,SpawnGroup.CREATURE)
+            .dimensions(.6f,1.8f).maxTrackingRange(10).trackingTickInterval(2).disableSaving().dropsNothing().build(RegistryKey.of(RegistryKeys.ENTITY_TYPE,id("light_guardian")));
+
+    public static final EntityType<ShadowEntity> SHADOW = EntityType.Builder.<ShadowEntity>create(ShadowEntity::new,SpawnGroup.CREATURE)
+            .dimensions(.6f,1.8f).maxTrackingRange(10).trackingTickInterval(2).disableSaving().dropsNothing().build(RegistryKey.of(RegistryKeys.ENTITY_TYPE,id("shadow")));
+
 
     public static final Item BLOODY_ESSENCE = registerItem("bloody_essence", Item::new, itemSettings("bloody_essence"));
     public static final Item TOXIC_ESSENCE = registerItem("toxic_essence", Item::new, itemSettings("toxic_essence"));
@@ -158,6 +167,10 @@ public class ScytheMod implements ModInitializer {
         Registry.register(Registries.ENTITY_TYPE, ICE_SPIKE_KEY, ICE_SPIKE);
         Registry.register(Registries.ENTITY_TYPE, WITHERING_MINION_KEY, WITHERING_MINION);
         FabricDefaultAttributeRegistry.register(WITHERING_MINION, WitheringMinionEntity.createAttributes());
+        Registry.register(Registries.ENTITY_TYPE, id("light_guardian"), LIGHT_GUARDIAN);
+        FabricDefaultAttributeRegistry.register(LIGHT_GUARDIAN, ShadowEntity.createAttributes());
+        Registry.register(Registries.ENTITY_TYPE, id("shadow"), SHADOW);
+        FabricDefaultAttributeRegistry.register(SHADOW, ShadowEntity.createAttributes());
         Registry.register(Registries.RECIPE_SERIALIZER, id("craft_toxic_essence"), TOXIC_ESSENCE_RECIPE_SERIALIZER);
         Registry.register(Registries.RECIPE_SERIALIZER, id("craft_fire_essence"), FIRE_ESSENCE_RECIPE_SERIALIZER);
         ModPackets.register();

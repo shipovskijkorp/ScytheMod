@@ -51,6 +51,8 @@ public class ScytheModClient implements ClientModInitializer {
         EntityRendererRegistry.register(ScytheMod.FIREBALL, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(ScytheMod.ICE_SPIKE, IceSpikeEntityRenderer::new);
         EntityRendererRegistry.register(ScytheMod.WITHERING_MINION, WitherSkeletonEntityRenderer::new);
+        EntityRendererRegistry.register(ScytheMod.SHADOW, ShadowRenderer::new);
+        EntityRendererRegistry.register(ScytheMod.LIGHT_GUARDIAN, ctx -> new ShadowRenderer(ctx,true));
 
 //? if >=1.21.11 {
         // HUD

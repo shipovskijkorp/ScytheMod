@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "scythes:freezing"
+    "scythes:freezing",
+    "scythes:darkness",
+    "scythes:light"
   ]
 }
