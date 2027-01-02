@@ -28,16 +28,22 @@ public final class ScytheTooltips {
 
     private static void twilight(boolean light,List<Text> tooltip) {
 
+        Formatting color=light?Formatting.GOLD:Formatting.DARK_PURPLE;
         String prefix="tooltip.scythes."+(light?"light":"shadow");
         TooltipUtil.addWrapped(tooltip,prefix+".desc",Formatting.GRAY,Formatting.ITALIC);
         if(!Screen.hasShiftDown()){TooltipUtil.addHoldShiftHint(tooltip);return;}
-        for(String key:List.of("soul","mark","click","hold","active")){
+        TooltipUtil.addWrapped(tooltip,prefix+".elemental",Formatting.DARK_GRAY);
+        for(String key:List.of("soul","mark","click","hold")){
             tooltip.add(Text.empty());
-            tooltip.add(Text.translatable(prefix+"."+key+".name").formatted(light?Formatting.GOLD:Formatting.DARK_PURPLE));
+            tooltip.add(Text.translatable(prefix+"."+key+".name").formatted(color));
             TooltipUtil.addWrapped(tooltip,prefix+"."+key+".desc",Formatting.GRAY);
         }
+        tooltip.add(Text.empty());
+        tooltip.add(Text.translatable(prefix+".active.name",TooltipUtil.getScytheAbilityKeyText(color)).formatted(color));
+        TooltipUtil.addWrapped(tooltip,prefix+".active.desc",Formatting.GRAY);
+        tooltip.add(Text.empty());
+        tooltip.add(Text.translatable(prefix+".summon.name").formatted(color));
         TooltipUtil.addWrapped(tooltip,prefix+".summon.desc",Formatting.GRAY);
-
     }
 
     private static void blood(ItemStack stack, World world, List<Text> tooltip, TooltipContext context) {

@@ -8,6 +8,7 @@ import com.shipovskijkorp.scythes.mod.util.ShadowDamage;
 import com.shipovskijkorp.scythes.mod.balance.ScytheBalance;
 import java.util.EnumSet;
 import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -47,6 +48,8 @@ public class ShadowEntity extends PathfinderMob {
     @Nullable
     private LivingEntity ownerDefenseTarget;
     private boolean targetStateInitialized;
+    private boolean visualStarted;
+    private boolean visualEnded;
     private int observedOwnerHurtTimestamp;
     @Nullable
     private UUID observedOwnerAttackerUuid;
@@ -109,13 +112,20 @@ public class ShadowEntity extends PathfinderMob {
     public boolean isLight() { return getType()==ScytheMod.LIGHT_GUARDIAN; }
     @Override public void tick() {
         super.tick();
-        if (!(level() instanceof ServerLevel world) || !isAlive()) return;
+        if (!(level() instanceof ServerLevel world)) return;
+        if (!isAlive()) { fadeVisuals(world); return; }
         ServerPlayer owner = getOwnerPlayer();
-        if (owner == null || !owner.isAlive() || owner.level() != level()) { discard(); return; }
+        if (owner == null || !owner.isAlive() || owner.level() != level()) {
+            fadeVisuals(world); discard(); return;
+        }
         if (isLight()) {
-            if (!LightAbilities.aura(owner) && ShadowAbilities.light(world,blockPosition())<=6){discard();return;}
-            if (tickCount%5==0) world.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,getX(),getY()+.8,getZ(),2,.2,.4,.2,.01);
-        } else if (!ShadowAbilities.aura(owner) && ShadowAbilities.fatalLight(world, blockPosition())) { discard(); return; }
+            if (!LightAbilities.aura(owner) && ShadowAbilities.light(world, blockPosition()) <= 6) {
+                fadeVisuals(world); discard(); return;
+            }
+        } else if (!ShadowAbilities.aura(owner) && ShadowAbilities.fatalLight(world, blockPosition())) {
+            fadeVisuals(world); discard(); return;
+        }
+        showPresence(world);
         if (!targetStateInitialized) primeTargetState(owner);
         updateDogLikeTarget(owner);
         if(isLight() && (getTarget()==null || !ShadowDamage.isUndead(getTarget()) && !(getTarget() instanceof ShadowEntity shadow && !shadow.isLight()))) {
@@ -131,7 +141,48 @@ public class ShadowEntity extends PathfinderMob {
     @Override public boolean doHurtTarget(ServerLevel world, net.minecraft.world.entity.Entity victim) {
         boolean hit = super.doHurtTarget(world, victim);
         if (hit && victim instanceof LivingEntity living && living.isAlive()) ShadowDamage.elementalHit(living,this,2,isLight());
+        if (hit) showStrike(world, victim);
         return hit;
+    }
+
+    // Visuals only: vanilla particles need no custom network payload or renderer.
+    // Small batches and staggered ticks keep crowds of summoned minions inexpensive.
+    private void showPresence(ServerLevel world) {
+        if (!visualStarted) {
+            visualStarted = true;
+            showBurst(world);
+        }
+        int phase = tickCount + getId();
+        if (phase % 5 == 0) {
+            double angle = phase * .32;
+            double x = getX() + Math.cos(angle) * .43;
+            double z = getZ() + Math.sin(angle) * .43;
+            double y = getY() + .95 + Math.sin(angle * .5) * .58;
+            world.sendParticles(isLight() ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK,
+                    x, y, z, 2, .08, .10, .08, .015);
+        }
+        if (phase % 10 == 0) {
+            world.sendParticles(isLight() ? ParticleTypes.WAX_ON : ParticleTypes.SMOKE,
+                    getX(), getY() + .32, getZ(), 2, .22, .12, .22, .015);
+        }
+    }
+
+    private void showBurst(ServerLevel world) {
+        world.sendParticles(isLight() ? ParticleTypes.END_ROD : ParticleTypes.SQUID_INK,
+                getX(), getY() + .95, getZ(), 10, .30, .65, .30, .04);
+        world.sendParticles(isLight() ? ParticleTypes.WAX_ON : ParticleTypes.LARGE_SMOKE,
+                getX(), getY() + .62, getZ(), 6, .28, .38, .28, .025);
+    }
+
+    private void fadeVisuals(ServerLevel world) {
+        if (!visualStarted || visualEnded) return;
+        visualEnded = true;
+        showBurst(world);
+    }
+
+    private void showStrike(ServerLevel world, net.minecraft.world.entity.Entity victim) {
+        world.sendParticles(isLight() ? ParticleTypes.WAX_ON : ParticleTypes.SQUID_INK,
+                victim.getX(), victim.getY() + .75, victim.getZ(), 5, .22, .24, .22, .035);
     }
 
     private void primeTargetState(ServerPlayer owner) {

@@ -26,7 +26,7 @@ public final class LightAbilities {
     private static final DustParticleOptions WHITE=new DustParticleOptions(0xFFFFFF,.75f), GOLD=new DustParticleOptions(0xFBD655,.7f);
     private static final class Use {
         final InteractionHand hand;final ItemStack stack;final ServerLevel world;
-        int held,ticks;boolean beam, exhausted;
+        int held,ticks;boolean beam, exhausted; final LightBeamVisual visual=new LightBeamVisual();
         Use(ServerPlayer p,InteractionHand h){hand=h;stack=p.getItemInHand(h);world=(ServerLevel)p.level();}
     }
     private static final class Mark {int hits,marks;long vulnerableUntil;}
@@ -134,7 +134,7 @@ public final class LightAbilities {
                 if(use.beam){
                     use.ticks++;
                     if(use.ticks%4==0&&!spend(p,use.stack,1))use.exhausted=true;
-                    if(!use.exhausted)beam(p,world,use.ticks%10==1);
+                    if(!use.exhausted)beam(p,world,use,use.ticks%10==1);
                     if(use.ticks>=160||use.exhausted||use.stack.isEmpty()){finish(p,use);use.exhausted=true;p.stopUsingItem();USES.remove(p);}
                 }
             }
@@ -144,7 +144,7 @@ public final class LightAbilities {
         ShadowAbilities.attribute(p,Attributes.ATTACK_SPEED,SPEED,heldMain?Math.max(0,brightness-8)*.05:0,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         ShadowAbilities.attribute(p,Attributes.ATTACK_DAMAGE,DAMAGE,heldMain&&brightness>=9?2:0,AttributeModifier.Operation.ADD_VALUE);
     }
-    private static void beam(ServerPlayer p,ServerLevel world,boolean damage){
+    private static void beam(ServerPlayer p,ServerLevel world,Use use,boolean damage){
         Vec3 start=p.getEyePosition(),dir=p.getLookAngle(),end=start.add(dir.scale(20));
         BlockHitResult block=world.clip(new ClipContext(start,end,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         if(block.getType()!=HitResult.Type.MISS)end=block.getLocation();
@@ -155,14 +155,12 @@ public final class LightAbilities {
                 ShadowDamage.elementalHit(target,p,5,true);
             }
         }
-        for(double dist=.5;dist<=start.distanceTo(end);dist+=.65){
-            Vec3 pos=start.add(dir.scale(dist));world.sendParticles(WHITE,pos.x,pos.y,pos.z,1,.03,.03,.03,0);
-            if(((int)(dist*10))%2==0)world.sendParticles(GOLD,pos.x,pos.y,pos.z,1,.08,.08,.08,0);
-        }
+        use.visual.update(world,start,dir,start.distanceTo(end),use.ticks);
     }
     private static void finish(ServerPlayer p,Use use){
         if(use!=null&&use.beam){
             use.beam=false;
+            use.visual.close();
             // Each partial quarter is rounded up on release so cancelling cannot provide a free pulse.
             if(use.ticks%4!=0)spend(p,use.stack,1);
             ScytheCooldowns.start(p,ScytheCooldowns.Skill.LIGHT_BEAM,120+use.ticks);

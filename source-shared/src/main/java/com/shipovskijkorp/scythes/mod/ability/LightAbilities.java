@@ -36,7 +36,7 @@ public final class LightAbilities {
 //? }
     private static final class Use {
         final Hand hand;final ItemStack stack;final ServerWorld world;
-        int held,ticks;boolean beam, exhausted;
+        int held,ticks;boolean beam, exhausted; final LightBeamVisual visual=new LightBeamVisual();
         Use(ServerPlayerEntity p,Hand h){hand=h;stack=p.getStackInHand(h);world=(ServerWorld)p.getEntityWorld();}
     }
     private static final class Mark {int hits,marks;long vulnerableUntil;}
@@ -148,7 +148,7 @@ public final class LightAbilities {
                 if(use.beam){
                     use.ticks++;
                     if(use.ticks%4==0&&!spend(p,use.stack,1))use.exhausted=true;
-                    if(!use.exhausted)beam(p,world,use.ticks%10==1);
+                    if(!use.exhausted)beam(p,world,use,use.ticks%10==1);
                     if(use.ticks>=160||use.exhausted||use.stack.isEmpty()){finish(p,use);use.exhausted=true;p.clearActiveItem();USES.remove(p);}
                 }
             }
@@ -158,7 +158,7 @@ public final class LightAbilities {
         ShadowAbilities.attribute(p,ShadowAbilities.ATTACK_SPEED,SPEED,heldMain?Math.max(0,brightness-8)*.05:0,true);
         ShadowAbilities.attribute(p,ShadowAbilities.ATTACK_DAMAGE,DAMAGE,heldMain&&brightness>=9?2:0,false);
     }
-    private static void beam(ServerPlayerEntity p,ServerWorld world,boolean damage){
+    private static void beam(ServerPlayerEntity p,ServerWorld world,Use use,boolean damage){
         Vec3d start=p.getEyePos(),dir=p.getRotationVec(1f),end=start.add(dir.multiply(20));
         BlockHitResult block=world.raycast(new RaycastContext(start,end,RaycastContext.ShapeType.COLLIDER,RaycastContext.FluidHandling.NONE,p));
         if(block.getType()!=HitResult.Type.MISS)end=block.getPos();
@@ -169,14 +169,12 @@ public final class LightAbilities {
                 ShadowDamage.elementalHit(target,p,5,true);
             }
         }
-        for(double dist=.5;dist<=start.distanceTo(end);dist+=.65){
-            Vec3d pos=start.add(dir.multiply(dist));world.spawnParticles(WHITE,pos.x,pos.y,pos.z,1,.03,.03,.03,0);
-            if(((int)(dist*10))%2==0)world.spawnParticles(GOLD,pos.x,pos.y,pos.z,1,.08,.08,.08,0);
-        }
+        use.visual.update(world,start,dir,start.distanceTo(end),use.ticks);
     }
     private static void finish(ServerPlayerEntity p,Use use){
         if(use!=null&&use.beam){
             use.beam=false;
+            use.visual.close();
             // Each partial quarter is rounded up on release so cancelling cannot provide a free pulse.
             if(use.ticks%4!=0)spend(p,use.stack,1);
             ScytheCooldowns.start(p,ScytheCooldowns.Skill.LIGHT_BEAM,120+use.ticks);

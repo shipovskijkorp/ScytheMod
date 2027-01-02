@@ -1061,5 +1061,50 @@ class ScytheModelTests(unittest.TestCase):
                         self.assertIn(f'item.scythes.{variant}_scythe', locale)
 
 
+class LightBeamVisualTests(unittest.TestCase):
+    def test_native_displays_are_wired_for_every_target(self):
+        props = sl.load_properties()
+        base = 'src/main/java/com/shipovskijkorp/scythes/mod/'
+        for target in sl.target_ids(props):
+            layout = sl.target_layout(target, props)
+            with self.subTest(target=target):
+                ability = layout.resolve(base + 'ability/LightAbilities.java').read_text(encoding='utf-8')
+                visual = layout.resolve(base + 'ability/LightBeamVisual.java').read_text(encoding='utf-8')
+                mixins = json.loads(layout.resolve('src/main/resources/scythes.mixins.json').read_text(encoding='utf-8'))
+                self.assertIn('use.visual.close()', ability)
+                self.assertIn('use.visual.update(', ability)
+                self.assertIn('LightBeamBlockAccessor', mixins['mixins'])
+                self.assertIn('LightBeamDisplayAccessor', mixins['mixins'])
+                self.assertIn('new Part[6]', visual)
+                self.assertIn('refreshed>4', visual.replace(' ', ''))
+                self.assertIn('false;', visual)  # visual entities opt out of saving
+                self.assertIn('discard()', visual)
+
+
+class ShadowLightTooltipTests(unittest.TestCase):
+    def test_both_languages_explain_all_abilities_and_show_bound_active_key(self):
+        props = sl.load_properties()
+        base = 'src/main/resources/assets/scythes/lang/'
+        java = 'src/main/java/com/shipovskijkorp/scythes/mod/client/ScytheTooltips.java'
+        for target in sl.target_ids(props):
+            layout = sl.target_layout(target, props)
+            source = layout.resolve(java).read_text(encoding='utf-8')
+            twilight = source.split('private static void twilight(', 1)[1].split('private static void blood(', 1)[0]
+            self.assertIn('getScytheAbilityKeyText(color)', twilight)
+            self.assertIn('prefix+".elemental"', twilight)
+            self.assertIn('prefix+".summon.name"', twilight)
+            for lang in ('en_us', 'ru_ru'):
+                locale = sl.merged_language(layout, base + lang + '.json', props)
+                for variant in ('shadow', 'light'):
+                    prefix = f'tooltip.scythes.{variant}.'
+                    for key in ('desc', 'elemental', 'soul.name', 'soul.desc', 'mark.name', 'mark.desc',
+                                'hold.name', 'hold.desc', 'click.name', 'click.desc',
+                                'active.name', 'active.desc', 'summon.name', 'summon.desc'):
+                        self.assertTrue(locale[prefix + key].strip(), (target, lang, prefix + key))
+                    self.assertEqual(1, locale[prefix + 'active.name'].count('%s'))
+                    self.assertIn('8', locale[prefix + 'hold.desc'])
+                    self.assertIn('25%', locale[prefix + 'elemental'])
+
+
 if __name__ == '__main__':
     unittest.main(verbosity=2)

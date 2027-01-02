@@ -31,14 +31,21 @@ public final class ScytheTooltips {
 
     private static void twilight(boolean light,Consumer<Component> textConsumer) {
         List<Component> tooltip=new ArrayList<>();
+        ChatFormatting color=light?ChatFormatting.GOLD:ChatFormatting.DARK_PURPLE;
         String prefix="tooltip.scythes."+(light?"light":"shadow");
         TooltipUtil.addWrapped(tooltip,prefix+".desc",ChatFormatting.GRAY,ChatFormatting.ITALIC);
         if(!TooltipUtil.isShiftDown()){TooltipUtil.addHoldShiftHint(tooltip);TooltipUtil.flush(tooltip,textConsumer);return;}
-        for(String key:List.of("soul","mark","click","hold","active")){
+        TooltipUtil.addWrapped(tooltip,prefix+".elemental",ChatFormatting.DARK_GRAY);
+        for(String key:List.of("soul","mark","click","hold")){
             tooltip.add(Component.empty());
-            tooltip.add(Component.translatable(prefix+"."+key+".name").withStyle(light?ChatFormatting.GOLD:ChatFormatting.DARK_PURPLE));
+            tooltip.add(Component.translatable(prefix+"."+key+".name").withStyle(color));
             TooltipUtil.addWrapped(tooltip,prefix+"."+key+".desc",ChatFormatting.GRAY);
         }
+        tooltip.add(Component.empty());
+        tooltip.add(Component.translatable(prefix+".active.name",TooltipUtil.getScytheAbilityKeyText(color)).withStyle(color));
+        TooltipUtil.addWrapped(tooltip,prefix+".active.desc",ChatFormatting.GRAY);
+        tooltip.add(Component.empty());
+        tooltip.add(Component.translatable(prefix+".summon.name").withStyle(color));
         TooltipUtil.addWrapped(tooltip,prefix+".summon.desc",ChatFormatting.GRAY);
         TooltipUtil.flush(tooltip,textConsumer);
     }

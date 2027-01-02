@@ -13,7 +13,9 @@
     "ShadowDimensionsMixin",
     "ShadowPlayerDeathMixin",
     "ShadowLevelLightMixin",
-    "ShadowPlayerStateMixin"
+    "ShadowPlayerStateMixin",
+    "LightBeamDisplayAccessor",
+    "LightBeamBlockAccessor"
   ],
   "client": [
     "ItemGroupMixin",
