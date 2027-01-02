@@ -1075,7 +1075,15 @@ class LightBeamVisualTests(unittest.TestCase):
                 self.assertIn('use.visual.update(', ability)
                 self.assertIn('LightBeamBlockAccessor', mixins['mixins'])
                 self.assertIn('LightBeamDisplayAccessor', mixins['mixins'])
-                self.assertIn('new Part[6]', visual)
+                self.assertIn('private Part part;', visual)
+                self.assertIn('LightBeamMarker.NAME', visual)
+                self.assertIn('LightBeamRendererMixin', mixins['client'])
+                renderer = layout.resolve(base + 'mixin/LightBeamRendererMixin.java').read_text(encoding='utf-8')
+                self.assertIn('textures/entity/beacon_beam.png', renderer)
+                self.assertTrue('BeaconRenderer.submitBeaconBeam' in renderer or 'BeaconBlockEntityRenderer.renderBeam' in renderer)
+                self.assertIn('1f/height', renderer)
+                if target.startswith(('1.21.11-', '26.')):
+                    self.assertIn('LightBeamRenderStateMixin', mixins['client'])
                 self.assertIn('refreshed>4', visual.replace(' ', ''))
                 self.assertIn('false;', visual)  # visual entities opt out of saving
                 self.assertIn('discard()', visual)

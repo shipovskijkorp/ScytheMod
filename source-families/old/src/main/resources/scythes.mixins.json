@@ -26,7 +26,8 @@
     "ShadowStepMovementMixin",
     "ShadowLivingRendererMixin",
     "GuardianBlockLightMixin",
-    "GuardianClientLightMixin"
+    "GuardianClientLightMixin",
+    "LightBeamRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

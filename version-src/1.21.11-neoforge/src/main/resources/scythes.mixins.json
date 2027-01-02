@@ -25,7 +25,9 @@
     "ShadowLivingRendererMixin",
     "ShadowRenderStateMixin",
     "GuardianBlockLightMixin",
-    "GuardianClientLightMixin"
+    "GuardianClientLightMixin",
+    "LightBeamRendererMixin",
+    "LightBeamRenderStateMixin"
   ],
   "injectors": {
     "defaultRequire": 1
