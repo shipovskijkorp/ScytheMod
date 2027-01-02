@@ -170,25 +170,24 @@ public final class ShadowAbilities {
             }else if(!use.exhausted){
                 if(!use.step && ++use.held>=ShadowRules.STEP_HOLD_TICKS){
                     int cd=ScytheCooldowns.remaining(p,ScytheCooldowns.Skill.SHADOW_STEP);
-                    if(cd>0 || !spend(p,use.stack,20)){use.exhausted=true;if(cd>0)notifyCooldown(p,cd);}
+                    if(cd>0 || !spend(p,use.stack,ShadowRules.STEP_ENTRY_COST)){use.exhausted=true;if(cd>0)notifyCooldown(p,cd);}
                     else {use.step=true;use.last=p.position();use.fullSizePosition=use.last;flag(p,ShadowFlags.STEP,true);p.refreshDimensions();}
                 }
                 if(use.step){
                     use.ticks++;
                     if(p.position().distanceToSqr(use.last)>0.00001){
-                        if(++use.moving>=5){use.moving=0;if(!spend(p,use.stack,1))use.exhausted=true;}
+                        if(++use.moving>=ShadowRules.MOVE_TICKS_PER_DURABILITY){use.moving=0;if(!spend(p,use.stack,1))use.exhausted=true;}
                     }
                     use.last=p.position();
                     if(fullSizeFits(p,world,use.last))use.fullSizePosition=use.last;
                     world.sendParticles(DUST,p.getX(),p.getY()+.25,p.getZ(),18,.15,.15,.15,0);
-                    if(use.ticks>=100 || use.exhausted || use.stack.isEmpty()){finishStep(p,use);use.exhausted=true;p.stopUsingItem();USES.remove(p);}
+                    if(use.ticks>=ShadowRules.STEP_MAX_TICKS || use.exhausted || use.stack.isEmpty()){finishStep(p,use);use.exhausted=true;p.stopUsingItem();USES.remove(p);}
                 }
             }
         }
         if(aura(p)) world.sendParticles(DUST,p.getX(),p.getY()+.4,p.getZ(),8,3,.2,3,0);
         int brightness=light(world,p.blockPosition());
-        double speed=held(p).isEmpty()?0:ShadowRules.speedBonus(brightness);
-        if(stepping(p))speed=(1+speed)*2-1;
+        double speed=ShadowRules.movementBonus(brightness,!held(p).isEmpty(),stepping(p));
         attribute(p,Attributes.MOVEMENT_SPEED,SPEED,speed,AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL);
         attribute(p,Attributes.ATTACK_DAMAGE,DAMAGE,p.getMainHandItem().getItem() instanceof ShadowScytheItem && brightness<=8?2:0,AttributeModifier.Operation.ADD_VALUE);
         if(p.tickCount%10==0 && p.onGround() && owns(p) && safe(world,p.blockPosition())) SAFE.put(p,new SafeSpot(world,p.blockPosition()));

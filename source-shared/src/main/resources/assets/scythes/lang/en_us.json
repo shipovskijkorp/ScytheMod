@@ -299,7 +299,7 @@
   "tooltip.scythes.shadow.mark.name": "Touch of Darkness",
   "tooltip.scythes.shadow.mark.desc": "Every second hit on non-undead enemies adds a mark. At five: 1 darkness damage and 25% lower darkness resistance for 4 s.",
   "tooltip.scythes.shadow.hold.name": "Shadow Step",
-  "tooltip.scythes.shadow.hold.desc": "Hold RMB to become a small shadow, move twice as fast and ignore entity attacks except light. Entry: 20 durability, 0.2 per moving tick, up to 5 s. Cooldown: twice the duration.",
+  "tooltip.scythes.shadow.hold.desc": "Hold RMB to become a small shadow, move twice as fast and ignore entity attacks except light. Entry: 20 durability, 0.2 per moving tick, up to 8 s. Cooldown: equal to the duration, at most 8 s.",
   "tooltip.scythes.shadow.click.name": "Darkness Strike",
   "tooltip.scythes.shadow.click.desc": "Tap RMB: 5 darkness damage in 5 blocks, blindness and darkness for 3 s. Cost: 20 durability. Cooldown: 8 s.",
   "tooltip.scythes.shadow.active.name": "Darkness",

@@ -21,6 +21,7 @@
     "FireScytheGlowMixin",
     "FreezingLivingEntityRendererMixin",
     "AdvancementWidgetMixin",
+    "ShadowStepMovementMixin",
     "ShadowLivingRendererMixin"
   ],
   "injectors": {

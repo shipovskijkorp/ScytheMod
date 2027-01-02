@@ -145,7 +145,14 @@ public class ContractChecks {
             check(Math.abs(ShadowRules.speedBonus(light)-Math.max(0,9-light)*.06)<1e-8,"shadow movement at "+light);
             check(ShadowRules.effectiveBrightness(light,true)==Math.max(0,light-2),"light reduction");
         }
-        check(ShadowRules.stepCooldown(100)==200 && ShadowRules.stepCooldown(20)==40,"step cooldown");
+        check(ShadowRules.STEP_MAX_TICKS == 160 && ShadowRules.STEP_MAX_COOLDOWN_TICKS == 160, "8 second step and cooldown cap");
+        for (int ticks=-1;ticks<=200;ticks++) {
+            check(ShadowRules.stepCooldown(ticks)==Math.max(0,Math.min(160,ticks)), "step cooldown at " + ticks);
+        }
+        for (int light=0;light<=15;light++) {
+            check(Math.abs(1 + ShadowRules.movementBonus(light,true,true) - 2*(1+ShadowRules.speedBonus(light))) < 1e-8, "shadow step doubles actual walking speed");
+            check(Math.abs(ShadowRules.movementBonus(light,true,false)-ShadowRules.speedBonus(light))<1e-8, "passive speed unchanged");
+        }
         check(ShadowRules.deathLoss(1)==0 && ShadowRules.deathLoss(101)==50,"retain durability");
         check(ShadowRules.elementalMultiplier(false,false,true,false)==2f,"darkness vs nonundead mobs");
         check(ShadowRules.elementalMultiplier(true,true,true,false)==2f,"light vs undead");

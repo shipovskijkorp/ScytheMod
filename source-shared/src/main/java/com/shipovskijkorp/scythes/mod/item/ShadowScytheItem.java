@@ -16,7 +16,14 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.world.World;
 
 public final class ShadowScytheItem extends ScytheSwordItem {
+//? if >=1.21.11 {
+    public ShadowScytheItem(Settings settings){
+        super(settings.component(net.minecraft.component.DataComponentTypes.USE_EFFECTS,
+            new net.minecraft.component.type.UseEffectsComponent(true, true, 1.0f)));
+    }
+//? } else {
     public ShadowScytheItem(Settings settings){super(settings);}
+//? }
 //? if >=1.21.1 {
     @Override public int getMaxUseTime(ItemStack stack,LivingEntity user){return 72000;}
 //? } else {

@@ -11,7 +11,10 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 
 public final class ShadowScytheItem extends ScytheSwordItem {
-    public ShadowScytheItem(Properties settings) { super(settings); }
+    public ShadowScytheItem(Properties settings) {
+        super(settings.component(net.minecraft.core.component.DataComponents.USE_EFFECTS,
+            new net.minecraft.world.item.component.UseEffects(true, true, 1.0f)));
+    }
 
     @Override public int getUseDuration(ItemStack stack, LivingEntity user) { return 72000; }
     @Override public ItemUseAnimation getUseAnimation(ItemStack stack) { return ItemUseAnimation.NONE; }
