@@ -5,7 +5,6 @@ import net.minecraft.client.render.entity.DisplayEntityRenderer;
 import net.minecraft.client.render.block.entity.BeaconBlockEntityRenderer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.decoration.DisplayEntity;
-import net.minecraft.util.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.*;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,12 +18,6 @@ import net.minecraft.client.render.VertexConsumerProvider;
 
 @Mixin(DisplayEntityRenderer.BlockDisplayEntityRenderer.class)
 public abstract class LightBeamRendererMixin {
-    //? if >=1.21.1 {
-    private static final Identifier SCYTHES_BEAM_TEXTURE=Identifier.ofVanilla("textures/entity/beacon_beam.png");
-    //? } else {
-    private static final Identifier SCYTHES_BEAM_TEXTURE=new Identifier("minecraft","textures/entity/beacon_beam.png");
-    //? }
-
     //? if >=1.21.11 {
     @Inject(method="updateRenderState(Lnet/minecraft/entity/decoration/DisplayEntity$BlockDisplayEntity;Lnet/minecraft/client/render/entity/state/BlockDisplayEntityRenderState;F)V",at=@At("TAIL"))
     private void scythes$beamState(DisplayEntity.BlockDisplayEntity entity,BlockDisplayEntityRenderState state,float partial,CallbackInfo ci){
@@ -44,7 +37,7 @@ public abstract class LightBeamRendererMixin {
         pose.push();
         pose.scale(1,1f/height,1);
         pose.translate(-.5,0,-.5);
-        BeaconBlockEntityRenderer.renderBeam(pose,queue,SCYTHES_BEAM_TEXTURE,length/height,state.age,0,height,0xFFFFE9A0,.085f,.135f);
+        BeaconBlockEntityRenderer.renderBeam(pose,queue,BeaconBlockEntityRenderer.BEAM_TEXTURE,length/height,state.age,0,height,0xFFFFE9A0,.085f,.135f);
         pose.pop();
     }
     //? } else {
@@ -60,9 +53,9 @@ public abstract class LightBeamRendererMixin {
         pose.scale(1,1f/height,1);
         pose.translate(-.5,0,-.5);
         //? if >=1.21.1 {
-        BeaconBlockEntityRenderer.renderBeam(pose,vertices,SCYTHES_BEAM_TEXTURE,MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false),length/height,entity.age,0,height,0xFFFFE9A0,.085f,.135f);
+        BeaconBlockEntityRenderer.renderBeam(pose,vertices,BeaconBlockEntityRenderer.BEAM_TEXTURE,MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(false),length/height,entity.age,0,height,0xFFFFE9A0,.085f,.135f);
         //? } else {
-        BeaconBlockEntityRenderer.renderBeam(pose,vertices,SCYTHES_BEAM_TEXTURE,MinecraftClient.getInstance().getTickDelta(),length/height,entity.age,0,height,new float[]{1f,.91f,.63f},.085f,.135f);
+        BeaconBlockEntityRenderer.renderBeam(pose,vertices,BeaconBlockEntityRenderer.BEAM_TEXTURE,MinecraftClient.getInstance().getTickDelta(),length/height,entity.age,0,height,new float[]{1f,.91f,.63f},.085f,.135f);
         //? }
         pose.pop();
     }
